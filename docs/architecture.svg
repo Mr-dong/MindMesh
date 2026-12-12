@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="430" viewBox="0 0 1120 430" role="img" aria-labelledby="title desc">
+<title id="title">MindMesh architecture</title><desc id="desc">Agents connect to a memory API. The service captures, retrieves and scores memories in SQLite and keeps an evidence and revision ledger for safe evolution.</desc>
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#68799a"/></marker><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#f4f7ff"/><stop offset="1" stop-color="#edf7f5"/></linearGradient></defs>
+<rect width="1120" height="430" rx="24" fill="url(#bg)"/>
+<g font-family="Inter,Arial,sans-serif" fill="#15233d">
+<text x="48" y="48" font-size="22" font-weight="700">MindMesh · Portable Agent Memory</text>
+<g stroke="#d5deed" stroke-width="2">
+<rect x="45" y="104" width="210" height="250" rx="18" fill="#fff"/><rect x="326" y="104" width="220" height="250" rx="18" fill="#fff"/><rect x="620" y="104" width="215" height="250" rx="18" fill="#fff"/><rect x="909" y="104" width="165" height="250" rx="18" fill="#fff"/>
+</g>
+<g font-size="16" text-anchor="middle">
+<text x="150" y="142" font-weight="700">Any Agent</text><text x="150" y="183">LangChain · CrewAI</text><text x="150" y="211">AutoGen · custom</text><text x="150" y="257" fill="#536783">remember · recall</text><text x="150" y="283" fill="#536783">feedback · forget</text>
+<text x="436" y="142" font-weight="700">MindMesh API</text><text x="436" y="183">HTTP JSON / Python SDK</text><text x="436" y="218">Capture &amp; policy</text><text x="436" y="248">Context composer</text><text x="436" y="278">Namespace isolation</text>
+<text x="727" y="142" font-weight="700">Memory Store</text><text x="727" y="183">SQLite (MVP)</text><text x="727" y="218">Candidates &amp; facts</text><text x="727" y="248">Confidence · tags</text><text x="727" y="278">Usage · feedback</text>
+<text x="991" y="142" font-weight="700">Evolution</text><text x="991" y="183">Evidence</text><text x="991" y="218">Revision history</text><text x="991" y="248">Promote / forget</text><text x="991" y="278">Inspect / export</text>
+</g>
+<g fill="none" stroke="#68799a" stroke-width="3" marker-end="url(#arrow)"><path d="M255 186 H315"/><path d="M546 186 H609"/><path d="M835 186 H898"/><path d="M910 315 H260"/></g>
+<text x="563" y="393" text-anchor="middle" font-size="14" fill="#52627d">Bounded context flows back to the agent · outcomes become evidence · every update remains inspectable</text>
+</g></svg>
