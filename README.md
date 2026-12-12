@@ -3,47 +3,7 @@
 > **Persistent, evolving memory for every AI agent.**  
 > **让每个 AI Agent 都拥有持久、可进化的记忆。**
 
-[English](#english) · [简体中文](#简体中文)
-
-<a id="简体中文"></a>
-
-## 简体中文
-
-MindMesh 是一个开源、可自托管的 Agent 记忆服务，可作为外挂记忆层接入现有 Agent。它帮助 Agent 保存有用事实与经验，在新任务中按需取回相关上下文，并根据任务反馈更新记忆，同时保留清晰、可检查的变更记录。通过普通 HTTP API 或轻量 Python 客户端即可接入；无需替换现有模型、工具或 Agent 编排框架。
-
-开源 Agent 通常面临几个实际问题：对话结束后容易遗忘偏好和项目背景；把完整历史塞入提示词会增加成本和噪声；不同框架各自实现记忆，迁移与复用困难；自动写入的猜测可能被长期当成事实；旧记忆、冲突记忆缺少来源与回滚方式；任务反馈也很难沉淀为可复用经验。
-
-MindMesh 将记忆作为独立基础设施：支持命名空间隔离、按相关度和新鲜度召回、主动记录偏好/事实/流程/经验、反馈计数、候选记忆晋升和修订历史。记忆更新有证据可查，也可以检查、导出或遗忘。它不训练模型权重，也不允许未经约束地自动修改 Agent；“自我进化”指根据任务结果持续改善记忆质量和检索效果，并保持可审计、可回退。
-
-### 当前版本能力
-
-- **持久记忆：** 使用 SQLite 本地保存，并按 namespace 和 agent 隔离。
-- **上下文管理：** 根据词项相关度、置信度和时间新鲜度，返回有数量上限的记忆，避免提示词被历史淹没。
-- **主动记忆：** Agent 可通过一次 API 调用记录稳定偏好、已验证事实、可复用步骤和经验教训。
-- **反馈驱动更新：** 记录有帮助/无帮助反馈；满足证据条件后可晋升记忆，所有修改保留历史。
-- **跨平台接入：** 提供标准 JSON/HTTP API 和无第三方依赖的 Python 客户端，核心不绑定任何 Agent 框架。
-- **可控与可追踪：** 支持查询、查看修订记录、导出和遗忘记忆。
-
-当前为早期 MVP，已实现本地服务、SQLite 存储、基础检索、反馈和记忆修订。语义向量检索、分布式存储、框架专用适配包和评测基准仍在规划中。
-
-### 快速开始
-
-需要 Python 3.10+，无需安装第三方依赖：
-
-```bash
-cd mindmesh
-python -m mindmesh serve --host 127.0.0.1 --port 8765
-```
-
-任何 Agent 都可按同一接入流程调用：任务开始前用 `POST /v1/recall` 取回有限上下文；任务结束后用 `POST /v1/memories` 记录稳定且有用的知识；根据工具执行或用户纠正，用 `POST /v1/feedback` 反馈记忆是否有效。LangChain、LlamaIndex、AutoGen、CrewAI、本地 Agent 或自研框架都可以通过 HTTP 接入；核心服务不要求安装这些框架。
-
-### 记忆如何进化
-
-观察先成为候选记忆；记忆在后续任务中被召回并接受结果反馈；有支持性证据的候选记忆才可晋升为已验证记忆。系统会保存修订轨迹，弱证据或冲突内容保持待观察状态。演进的是记忆保留和检索策略，不是模型参数；更新过程应可审查、可归因、可回滚。
-
-项目的完整接入步骤、API、架构图和限制说明见下方英文技术文档；发布与贡献信息见 [`docs/LAUNCH.md`](docs/LAUNCH.md) 和 [`docs/DESIGN.md`](docs/DESIGN.md)。
-
----
+[English](README.md) · [简体中文](README-CN.md)
 
 <a id="english"></a>
 
@@ -94,6 +54,8 @@ MindMesh addresses these with a small memory service and a conservative evolutio
 | User control | Inspect, supersede, forget, export, and audit memories |
 
 ## Architecture
+
+<p align="center"><img src="docs/architecture.svg" alt="MindMesh architecture: agents connect to a portable memory API, backed by SQLite and an evidence-based evolution ledger" width="940" /></p>
 
 ```mermaid
 flowchart LR
@@ -166,6 +128,8 @@ This pattern works with LangChain, LlamaIndex, AutoGen, CrewAI, OpenAI-compatibl
 All writes should be scoped to a namespace and agent identity. The MVP binds to localhost by default and has no authentication; do not expose it to an untrusted network without placing it behind an authenticated gateway.
 
 ## How memory evolves
+
+<p align="center"><img src="docs/memory-lifecycle.svg" alt="MindMesh memory lifecycle: observation, candidate, later task feedback, evidence-gated promotion, and audit" width="940" /></p>
 
 ```mermaid
 flowchart LR
