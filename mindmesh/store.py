@@ -52,12 +52,26 @@ class Store:
 
     def feedback(self, data):
         now=time.time(); outcome=data["outcome"]
-        col="helpful" if outcome=="helpful" else "unhelpful"
+        if outcome == "correction":
+            corrected_text=data.get("corrected_text", "").strip()
+            if not corrected_text: raise ValueError("corrected_text is required for correction feedback")
         with self.db() as c:
             row=c.execute("SELECT * FROM memories WHERE id=? AND namespace=? AND agent_id=?",(data["memory_id"],data["namespace"],data["agent_id"])).fetchone()
             if not row: return None
-            c.execute(f"UPDATE memories SET {col}={col}+1, updated_at=? WHERE id=?",(now,data["memory_id"]))
-            c.execute("INSERT INTO revisions(memory_id,at,action,snapshot,note) VALUES(?,?,?,?,?)",(data["memory_id"],now,"feedback",json.dumps(self._dict(row)),f"{outcome}: {data.get('note','')}"))
+            if outcome == "correction":
+                note=data.get("note", "").strip()
+                c.execute("INSERT INTO revisions(memory_id,at,action,snapshot,note) VALUES(?,?,?,?,?)",
+                    (data["memory_id"],now,"correction_before",json.dumps(self._dict(row)),note or "before correction"))
+                c.execute("UPDATE memories SET text=?,status='candidate',helpful=0,unhelpful=0,updated_at=? WHERE id=?",
+                    (corrected_text,now,data["memory_id"]))
+                updated=c.execute("SELECT * FROM memories WHERE id=?",(data["memory_id"],)).fetchone()
+                c.execute("INSERT INTO revisions(memory_id,at,action,snapshot,note) VALUES(?,?,?,?,?)",
+                    (data["memory_id"],now,"correction",json.dumps(self._dict(updated)),note or "corrected by agent feedback"))
+            else:
+                col="helpful" if outcome=="helpful" else "unhelpful"
+                c.execute(f"UPDATE memories SET {col}={col}+1, updated_at=? WHERE id=?",(now,data["memory_id"]))
+                c.execute("INSERT INTO revisions(memory_id,at,action,snapshot,note) VALUES(?,?,?,?,?)",
+                    (data["memory_id"],now,"feedback",json.dumps(self._dict(row)),f"{outcome}: {data.get('note','')}"))
             return self._dict(c.execute("SELECT * FROM memories WHERE id=?",(data["memory_id"],)).fetchone())
 
     def get(self, ident, namespace, agent_id):
