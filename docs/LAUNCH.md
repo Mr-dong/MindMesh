@@ -8,7 +8,7 @@ MindMesh is an open, self-hostable memory sidecar for AI agents. It gives agents
 
 Open-source agents can act, but too many still forget useful context between runs. I built **MindMesh**, a small self-hosted memory layer that plugs into existing agents over plain HTTP or Python.
 
-MindMesh stores compact reusable memories, retrieves a bounded context for each task, records whether a memory helped, and keeps a revision trail when knowledge changes. It is framework-neutral and local-first. The current MVP uses SQLite and explainable lexical retrieval; embeddings, adapters, and evaluation benchmarks are on the roadmap.
+MindMesh stores compact reusable memories, retrieves a bounded context for each task, records whether a memory helped, and keeps a revision trail when knowledge changes. It is framework-neutral and local-first. The current early foundation uses SQLite and explainable lexical retrieval; embeddings, adapters, and evaluation benchmarks are on the roadmap.
 
 The goal is practical: make agent memory portable, inspectable, and safer to improve instead of hiding it inside one framework or silently trusting every generated note.
 
