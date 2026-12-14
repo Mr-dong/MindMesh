@@ -15,7 +15,7 @@ Open-source agents often forget preferences and project context between conversa
 
 MindMesh treats memory as independent infrastructure: namespace isolation, bounded retrieval by relevance and freshness, explicit capture of preferences/facts/procedures/lessons, feedback tracking, evidence-gated promotion, and revision history. Memories can be inspected, exported, or forgotten. MindMesh does not train model weights or enable unrestricted self-modification. Here, “self-evolution” means steadily improving memory quality and retrieval from task outcomes, with changes that remain auditable and reversible.
 
-The current release is an early MVP with a local service, SQLite storage, basic retrieval, feedback, and memory revisions. Semantic vector search, distributed storage, framework-specific adapter packages, and evaluation benchmarks are planned.
+The current release is an early foundational version with a local service, SQLite storage, basic retrieval, feedback, and memory revisions. Semantic vector search, distributed storage, framework-specific adapter packages, and evaluation benchmarks are planned.
 
 Start the service with Python 3.10+ and no third-party dependencies:
 
@@ -43,7 +43,7 @@ MindMesh addresses these with a small memory service and a conservative evolutio
 
 ## Capabilities
 
-| Capability | MVP behavior |
+| Capability | Current baseline |
 |---|---|
 | Durable memory | SQLite persistence with namespace isolation |
 | Context assembly | Retrieve a bounded set by lexical relevance, type, confidence, and recency |
@@ -119,13 +119,13 @@ This pattern works with LangChain, LlamaIndex, AutoGen, CrewAI, OpenAI-compatibl
 - `GET /health` — liveness and storage status
 - `POST /v1/memories` — create or merge a memory candidate
 - `POST /v1/recall` — retrieve relevant memories; increments usage counters
-- `POST /v1/feedback` — record `helpful`, `unhelpful`, or `correction`
+- `POST /v1/feedback` — record `helpful`, `unhelpful`, or `correction` (corrections require `corrected_text` and create before/after revisions)
 - `GET /v1/memories/{id}` — inspect record and revision history
 - `POST /v1/memories/{id}/promote` — promote a supported candidate
 - `POST /v1/memories/{id}/forget` — soft-delete a record
 - `GET /v1/export?namespace=...` — export a namespace as JSON
 
-All writes should be scoped to a namespace and agent identity. The MVP binds to localhost by default and has no authentication; do not expose it to an untrusted network without placing it behind an authenticated gateway.
+All writes should be scoped to a namespace and agent identity. The service binds to localhost by default and has no authentication; do not expose it to an untrusted network without placing it behind an authenticated gateway.
 
 ## How memory evolves
 
@@ -142,7 +142,7 @@ flowchart LR
   V --> H[History and rollback path]
 ```
 
-The MVP records feedback and keeps revision snapshots. Evolution is intentionally bounded: evidence raises or lowers confidence, repeated supported observations can be promoted, and corrections create a traceable revision rather than silently overwriting history. The future evolution roadmap adds an evaluator interface, contradiction detection, decay policies, and benchmark-driven policy tuning. Any autonomous update must remain inspectable, attributable, and reversible.
+The current implementation records feedback and keeps revision snapshots. Evolution is intentionally bounded: promotion requires more helpful than unhelpful feedback, and corrections update the memory text while keeping before/after snapshots. The future evolution roadmap adds an evaluator interface, contradiction detection, decay policies, and benchmark-driven policy tuning. Any autonomous update must remain inspectable, attributable, and reversible.
 
 ## Design principles
 
