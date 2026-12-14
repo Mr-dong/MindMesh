@@ -2,11 +2,11 @@
 
 ## Scope
 
-MindMesh is a memory service that sits beside an agent. It is not an agent runtime, model, or autonomous code-modification system. The integration surface is JSON/HTTP, and the current implementation is a local single-process MVP.
+MindMesh is a memory service that sits beside an agent. It is not an agent runtime, model, or autonomous code-modification system. The integration surface is JSON/HTTP, and the current implementation is an early local, single-process foundation.
 
 ## Memory lifecycle
 
-`candidate → retrieved → feedback recorded → verified or forgotten`. A candidate is not automatically treated as truth. Promotion currently requires at least one more helpful than unhelpful vote. The revision table records create, reinforcement, feedback, promotion, and forgetting events. Future evaluators can submit structured evidence and supersession proposals through this seam.
+`candidate → retrieved → feedback recorded → verified or forgotten`. A candidate is not automatically treated as truth. Promotion currently requires at least one more helpful than unhelpful vote. A correction supplies replacement text; the store records snapshots before and after updating the candidate, so the change remains auditable. The revision table also records create, reinforcement, feedback, promotion, and forgetting events.
 
 ## Data and privacy
 
@@ -26,4 +26,4 @@ Adapters should only depend on `remember`, `recall`, and `feedback`. Keep framew
 
 ## Limitations and next evaluations
 
-The MVP does not yet provide vector search, contradiction resolution, concurrent multi-host guarantees, authenticated tenancy, or a benchmark suite. Before making quality claims, evaluate recall precision/coverage, stale-memory harm, correction propagation, token-budget savings, and forgetting behavior on a published dataset with baselines.
+The current foundation does not yet provide vector search, contradiction resolution, concurrent multi-host guarantees, authenticated tenancy, or a benchmark suite. Before making quality claims, evaluate recall precision/coverage, stale-memory harm, correction propagation, token-budget savings, and forgetting behavior on a published dataset with baselines.
