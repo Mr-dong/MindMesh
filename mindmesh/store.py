@@ -78,7 +78,10 @@ class Store:
         with self.db() as c:
             row=c.execute("SELECT * FROM memories WHERE id=? AND namespace=? AND agent_id=?",(ident,namespace,agent_id)).fetchone()
             if not row:return None
-            d=self._dict(row); d["revisions"]=[dict(x) for x in c.execute("SELECT at,action,note FROM revisions WHERE memory_id=? ORDER BY id",(ident,)).fetchall()]; return d
+            d=self._dict(row)
+            d["revisions"]=[{"at":x["at"],"action":x["action"],"snapshot":json.loads(x["snapshot"]),"note":x["note"]}
+                for x in c.execute("SELECT at,action,snapshot,note FROM revisions WHERE memory_id=? ORDER BY id",(ident,)).fetchall()]
+            return d
 
     def transition(self, ident, namespace, agent_id, action, note=""):
         now=time.time()
