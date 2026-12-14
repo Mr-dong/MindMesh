@@ -27,6 +27,8 @@ python -m examples.personal_agent
 
 [See the scheduling example](examples/personal_agent.py) · [Run the MCP handoff](examples/mcp_handoff.py) · [Build a daily briefing over HTTP](examples/agent_loop.py)
 
+Run `python -m unittest discover -s tests -v` to check [these memory behaviors](tests/test_personal_agent.py) offline, including timezone boundaries, stale writes, profile isolation and feedback.
+
 ## Plug it into your personal agent
 
 Install the optional MCP integration in a virtual environment. The config command prints paths for the current Python interpreter and database.

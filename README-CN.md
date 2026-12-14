@@ -27,6 +27,8 @@ python -m examples.personal_agent
 
 [日程安排](examples/personal_agent.py) · [跨进程接续任务](examples/mcp_handoff.py) · [每日简报](examples/agent_loop.py)
 
+在仓库根目录运行 `python -m unittest discover -s tests -v`，即可离线验证[这些记忆行为](tests/test_personal_agent.py)，包括跨时区到期、旧会话写入冲突、档案隔离和反馈排序。
+
 ## 接到自己的个人助理里
 
 下面的命令在虚拟环境中安装 MCP 支持，运行两次独立会话，再打印适用于本机的 OpenClaw 配置。
