@@ -1,29 +1,19 @@
-# Public launch kit
+# MindMesh · Personal agent memory
 
-## Short description
+[Repository](https://github.com/Mr-dong/MindMesh) · [Run the demo](../examples/personal_agent.py) · [Connect over MCP](INTEGRATIONS.md)
 
-MindMesh is an open, self-hostable memory sidecar for AI agents. It gives agents portable long-term memory, bounded context retrieval, evidence-backed updates, and an auditable path for learning from feedback.
+## English
 
-## Launch post
+I built MindMesh around a scheduling mistake that's easy to make. I usually accept meetings from 10 am, but today I can only start at 2 pm. When I ask my assistant to find time tomorrow, which rule does it use?
 
-Open-source agents can act, but too many still forget useful context between runs. I built **MindMesh**, a small self-hosted memory layer that plugs into existing agents over plain HTTP or Python.
+MindMesh stores a standing preference and a temporary exception separately. It resolves them for the time of the proposed meeting. The same SQLite database can hold a project's next step across sessions. Older writes can be rejected by version, and feedback influences the order of relevant notes.
 
-MindMesh stores compact reusable memories, retrieves a bounded context for each task, records whether a memory helped, and keeps a revision trail when knowledge changes. It is framework-neutral and local-first. The current early foundation uses SQLite and explainable lexical retrieval; embeddings, adapters, and evaluation benchmarks are on the roadmap.
+Run `python -m examples.personal_agent` from the repo to try it without a model key. There's also a stdio MCP server, Python client and local HTTP API. If you find it useful, star the repo or share a fictional example of a preference your assistant keeps getting wrong.
 
-The goal is practical: make agent memory portable, inspectable, and safer to improve instead of hiding it inside one framework or silently trusting every generated note.
+## 中文
 
-Repository: https://github.com/Mr-dong/MindMesh
+我做 MindMesh 的出发点是一个很小的日程问题。平时 10 点能开会，只有今天要等到 14 点。如果我现在让助理约明天，它会不会把今天的例外带到明天？
 
-If this is useful, please ⭐ the repo, try the quick start, open an issue with your agent/framework, or contribute an adapter or retrieval evaluation. Early feedback will shape the API.
+MindMesh 把长期偏好和临时要求分开保存，按会议发生的时间决定该用哪一条。个人助理还可以记录正在做的任务、换会话后找到下一步，并根据实际反馈调整相关笔记的排序。
 
-## Discovery topics
-
-`agent-memory`, `ai-agents`, `llm`, `context-management`, `memory`, `self-hosted`, `sqlite`, `python`, `langchain`, `autogen`, `crewai`
-
-## Suggested launch sequence
-
-1. Publish the public repository with a working quick start and issue templates.
-2. Share the launch copy with the repo URL in channels where the author participates (for example, X, Reddit communities that permit project posts, and relevant Discord/Slack communities).
-3. Ask early users to report framework, task type, and failure mode so adapter and evaluation priorities come from real usage.
-
-Do not claim benchmark gains or broad framework integrations until those adapters and evaluations exist.
+克隆仓库后运行 `python -m examples.personal_agent` 就能体验。支持本地 Python、HTTP 和 MCP 接入。如果这个方向对你有帮助，欢迎点 Star，或用虚构对话分享你的助理经常记错的偏好。

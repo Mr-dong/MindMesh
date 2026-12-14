@@ -1,6 +1,13 @@
-"""MindMesh: portable persistent memory for AI agents."""
-from urllib.request import Request, urlopen
+"""Portable long-term memory for personal agents."""
+
 import json
+from urllib.parse import quote, urlencode
+from urllib.request import Request, urlopen
+
+from .api import request
+from .store import Store, VersionConflict
+
+__all__ = ["MindMesh", "VersionConflict"]
 
 
 class MindMesh:
@@ -9,21 +16,68 @@ class MindMesh:
         self.namespace = namespace
         self.agent_id = agent_id
         self.timeout = timeout
+        self._store = None
 
-    def _post(self, path, payload):
-        body = json.dumps(payload).encode()
-        req = Request(self.base_url + path, data=body, headers={"Content-Type": "application/json"}, method="POST")
+    @classmethod
+    def local(cls, path, *, namespace="default", agent_id="agent", clock=None):
+        """Use a SQLite file in this process. A demo can supply a simulated clock."""
+        client = cls(namespace=namespace, agent_id=agent_id)
+        client._store = Store(path) if clock is None else Store(path, clock=clock)
+        return client
+
+    def _call(self, path, payload=None):
+        scope = {"namespace": self.namespace, "agent_id": self.agent_id}
+        method = "GET" if payload is None else "POST"
+        if method == "GET":
+            path += "?" + urlencode(scope)
+        else:
+            payload = {**payload, **scope}
+        if self._store is not None:
+            return request(self._store, method, path, payload)
+        body = None if payload is None else json.dumps(payload, allow_nan=False).encode()
+        req = Request(self.base_url + path, data=body, method=method,
+                      headers={"Content-Type": "application/json"})
         with urlopen(req, timeout=self.timeout) as response:
-            return json.loads(response.read().decode())
+            return json.load(response)
 
-    def remember(self, text, kind="fact", source="agent", confidence=0.6, tags=None):
-        return self._post("/v1/memories", {"namespace": self.namespace, "agent_id": self.agent_id, "text": text,
-            "type": kind, "source": source, "confidence": confidence, "tags": tags or []})
+    def remember(self, text, kind="fact", source="agent", confidence=0.6, tags=None,
+                 *, key=None, expires_at=None, expected_version=None):
+        return self._call("/v1/memories", {
+            "text": text, "type": kind, "source": source, "confidence": confidence,
+            "tags": [] if tags is None else tags, "key": key, "expires_at": expires_at,
+            "expected_version": expected_version,
+        })
 
-    def recall(self, query, limit=5):
-        return self._post("/v1/recall", {"namespace": self.namespace, "agent_id": self.agent_id, "query": query, "limit": limit})["memories"]
+    def keys(self, prefix="", after=""):
+        return self._call("/v1/keys", {"prefix": prefix, "after": after})
 
-    def feedback(self, memory_id, outcome, note="", corrected_text=None):
-        payload={"memory_id": memory_id, "namespace": self.namespace, "agent_id": self.agent_id, "outcome": outcome, "note": note}
-        if corrected_text is not None: payload["corrected_text"]=corrected_text
-        return self._post("/v1/feedback", payload)
+    def context(self, keys=None, *, query="", limit=10, max_chars=1200, at=None):
+        return self._call("/v1/context", {
+            "keys": [] if keys is None else keys, "query": query,
+            "limit": limit, "max_chars": max_chars, "at": at,
+        })
+
+    def recall(self, query, limit=5, *, max_chars=None):
+        return self._call("/v1/recall", {
+            "query": query, "limit": limit, "max_chars": max_chars,
+        })["memories"]
+
+    def feedback(self, memory_id, outcome, note="", corrected_text=None, *, expected_version=None):
+        return self._call("/v1/feedback", {
+            "memory_id": memory_id, "outcome": outcome, "note": note,
+            "corrected_text": corrected_text, "expected_version": expected_version,
+        })
+
+    def get(self, memory_id):
+        return self._call(f"/v1/memories/{quote(memory_id, safe='')}")
+
+    def promote(self, memory_id, note="", *, expected_version=None):
+        return self._call(f"/v1/memories/{quote(memory_id, safe='')}/promote",
+                          {"note": note, "expected_version": expected_version})
+
+    def forget(self, memory_id, note="", *, expected_version=None):
+        return self._call(f"/v1/memories/{quote(memory_id, safe='')}/forget",
+                          {"note": note, "expected_version": expected_version})
+
+    def forget_key(self, key, *, expected_version=None):
+        return self._call("/v1/forget-key", {"key": key, "expected_version": expected_version})

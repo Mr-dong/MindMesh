@@ -1,12 +1,35 @@
-"""Framework-neutral adapter sketch; replace the placeholder model call."""
+"""HTTP example. Run python -m mindmesh serve in another terminal first."""
+
+from uuid import uuid4
+
 from mindmesh import MindMesh
 
-memory = MindMesh(namespace="demo", agent_id="example-agent")
-request = "Help me find the export option again"
-recalled = memory.recall(request, limit=4)
-context = "\n".join(f"[{m['type']} · {m['confidence']:.0%}] {m['text']}" for m in recalled)
-print("Add this bounded block to your agent prompt:\n", context)
 
-# After your agent completes a task, remember only stable and useful knowledge:
-# saved = memory.remember("Exports are under Settings → Data", kind="procedure", source="verified-task")
-# memory.feedback(saved["id"], "helpful", "User successfully exported the report")
+def demo():
+    # Use a fresh, synthetic profile each time. No email is read or sent.
+    profile = f"example-{uuid4().hex}"
+    assistant = MindMesh(namespace=profile, agent_id="personal")
+    preference = assistant.remember("Three bullets and one next action.",
+                                    key="briefing.style", kind="preference",
+                                    source="user", expected_version=0)["memory"]
+    assistant.remember("Podcast recording needs a sound check.", kind="lesson")
+    assistant.remember("Dinner guests arrive at seven.", kind="fact")
+
+    another_session = MindMesh(namespace=profile, agent_id="personal")
+    result = another_session.context(["briefing.style", "briefing.language"],
+                                     query="podcast recording", max_chars=120)
+    for item in result["memories"]:
+        print(item["key"] or "note", item["text"])
+    print("Ask the user about", result["missing_keys"])
+    print("Skipped for space", result["omitted_keys"])
+
+    updated = another_session.feedback(
+        preference["id"], "correction", corrected_text="One paragraph and one next action.",
+        expected_version=preference["version"], note="User changed the briefing format",
+    )["memory"]
+    print("Current preference", updated["text"])
+    print("Revision actions", [r["action"] for r in assistant.get(updated["id"])["revisions"]])
+
+
+if __name__ == "__main__":
+    demo()

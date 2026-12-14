@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mindmesh-agent-memory"
+version = "0.2.0"
+description = "Local SQLite memory for personal AI agents with temporary overrides, task handoffs and MCP tools"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {file = "LICENSE"}
+keywords = ["personal-agent", "agent-memory", "mcp", "sqlite", "context-management"]
+
+[project.optional-dependencies]
+mcp = ["mcp>=2.0,<3"]
+
+[project.scripts]
+mindmesh = "mindmesh.server:main"
+
+[project.urls]
+Repository = "https://github.com/Mr-dong/MindMesh"
+Issues = "https://github.com/Mr-dong/MindMesh/issues"
+
+[tool.setuptools]
+packages = ["mindmesh"]

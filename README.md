@@ -1,194 +1,92 @@
-# MindMesh
+# MindMesh · Personal AI Agent Memory
 
-> **Persistent, evolving memory for every AI agent.**  
-> **让每个 AI Agent 都拥有持久、可进化的记忆。**
+[English](README.md) · [简体中文](README-CN.md) · [Connect an agent](docs/INTEGRATIONS.md) · [API and storage](docs/DESIGN.md)
 
-[English](README.md) · [简体中文](README-CN.md)
+**“I can meet from 10 am most days. Today, make it 2 pm.”** What time should your assistant suggest for tomorrow?
 
-<a id="english"></a>
+MindMesh gives a personal AI assistant persistent preferences, expiring exceptions and task checkpoints. It runs locally on SQLite. Use it from Python, over HTTP or as an MCP server for tools such as OpenClaw and Hermes Agent.
 
-## English
+## Try it in one terminal
 
-MindMesh is an open, self-hostable memory service that plugs into existing agents as an external memory layer. It helps agents retain useful facts and experience, retrieve relevant context for new tasks, and update memory from outcomes while keeping a transparent change history. Connect through a plain HTTP API or a small Python client; keep your existing model, tools, and orchestration framework.
-
-Open-source agents often forget preferences and project context between conversations. Putting full transcripts into prompts adds cost and noise. Framework-specific memory is difficult to migrate. Guesses can become long-lived “facts,” while stale or conflicting memories lack provenance and rollback. Feedback from completed tasks rarely becomes reusable knowledge.
-
-MindMesh treats memory as independent infrastructure: namespace isolation, bounded retrieval by relevance and freshness, explicit capture of preferences/facts/procedures/lessons, feedback tracking, evidence-gated promotion, and revision history. Memories can be inspected, exported, or forgotten. MindMesh does not train model weights or enable unrestricted self-modification. Here, “self-evolution” means steadily improving memory quality and retrieval from task outcomes, with changes that remain auditable and reversible.
-
-The current release is an early foundational version with a local service, SQLite storage, basic retrieval, feedback, and memory revisions. Semantic vector search, distributed storage, framework-specific adapter packages, and evaluation benchmarks are planned.
-
-Start the service with Python 3.10+ and no third-party dependencies:
+Python 3.10+ is enough for the local demo. It uses a temporary SQLite file, sample free slots and a simulated clock. No model key or calendar account is needed.
 
 ```bash
-cd mindmesh
-python -m mindmesh serve --host 127.0.0.1 --port 8765
+git clone https://github.com/Mr-dong/MindMesh.git
+cd MindMesh
+python -m examples.personal_agent
 ```
 
-For detailed API routes, runnable examples, architecture, integration guidance, limitations, and roadmap, continue below.
+| What the user says or does | What the assistant can do |
+| --- | --- |
+| “I usually take meetings from 10.” | Suggest 10:00 from the available slots. |
+| “Today only, from 2 pm.” | Suggest 14:00 today. Keep the standing preference. |
+| “Find a time for tomorrow.” | Check the rule at tomorrow’s meeting time and suggest 10:00, even when asked today. |
+| “From now on, make that 11.” | Update the default. Reject a write carrying the old version. |
+| “Where did we leave the podcast?” | Recover the last agreed step in a new process. |
+| Switch to a separate work profile | Ask for the missing preference. |
 
-## Why another memory project?
+[See the scheduling example](examples/personal_agent.py) · [Run the MCP handoff](examples/mcp_handoff.py) · [Build a daily briefing over HTTP](examples/agent_loop.py)
 
-RSIAgent demonstrates a compelling recursive improvement loop: explore, verify, and reuse persistent knowledge. Its own analysis also identifies hard problems that any self-improving system must handle: exploration can miss the relevant weakness, verification can accept incomplete work, and memory can preserve an incorrect rule. RSIAgent is a research framework for environment exploration and downstream execution. MindMesh focuses on the missing reusable layer between an agent and its long-lived memory: portable integration, context selection, provenance, safe updates, and lifecycle controls.
+## Plug it into your personal agent
 
-Open-source agents commonly face a cluster of practical problems:
-
-- Each conversation starts with too little history, while stuffing the full transcript into a prompt is expensive and noisy.
-- Useful preferences, project facts, procedures, and lessons are mixed together and hard to retrieve selectively.
-- Framework-specific memory makes migration and interoperability costly.
-- Automatic updates can silently turn guesses or one-off observations into durable “facts”.
-- Stale or contradictory memories accumulate without clear provenance, confidence, or a way to roll back.
-- Agents often receive feedback but do not turn it into measured, reusable improvements.
-
-MindMesh addresses these with a small memory service and a conservative evolution loop. The agent decides when to capture; MindMesh scores candidates, stores provenance, retrieves by relevance and recency, records outcomes, and proposes revisions. Promotion is evidence-based and reversible. It does not retrain model weights or claim unrestricted autonomous self-modification.
-
-## Capabilities
-
-| Capability | Current baseline |
-|---|---|
-| Durable memory | SQLite persistence with namespace isolation |
-| Context assembly | Retrieve a bounded set by lexical relevance, type, confidence, and recency |
-| Active capture | Store explicit observations, decisions, preferences, and lessons through one API call |
-| Safe evolution | Record positive/negative feedback; promote supported candidates; retain revision history |
-| Provenance | Track source, tags, confidence, timestamps, and feedback counts |
-| Portable integration | HTTP JSON API and a dependency-free Python client |
-| User control | Inspect, supersede, forget, export, and audit memories |
-
-## Architecture
-
-<p align="center"><img src="docs/architecture.svg" alt="MindMesh architecture: agents connect to a portable memory API, backed by SQLite and an evidence-based evolution ledger" width="940" /></p>
-
-```mermaid
-flowchart LR
-  A[Agent / framework] -->|remember, recall, feedback| B[MindMesh API]
-  B --> C[Capture & policy]
-  C --> D[(SQLite memory store)]
-  B --> E[Context composer]
-  E --> A
-  D --> F[Evidence & revision ledger]
-  F --> G[Review / rollback / export]
-```
-
-Memory records are scoped by `namespace` and `agent_id`. A record includes its type, text, source, confidence, tags, created/updated times, use count, positive and negative feedback, and status. Retrieval currently uses an explainable lexical score plus freshness and confidence; the storage/retrieval boundary is designed so an embedding or vector backend can be added without changing agent integrations.
-
-## Quick start
-
-Requires Python 3.10+ and no third-party packages.
+Install the optional MCP integration in a virtual environment. The config command prints paths for the current Python interpreter and database.
 
 ```bash
-cd mindmesh
-python -m mindmesh serve --host 127.0.0.1 --port 8765
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install '.[mcp]'
+python -m examples.mcp_handoff
+python -m mindmesh config openclaw --db ./private.sqlite3 --namespace me
 ```
 
-In another terminal:
+Replace `openclaw` with `hermes` or `generic` for other clients. Merge the printed entry into the host configuration. The [integration guide](docs/INTEGRATIONS.md) includes setup instructions, suggested agent instructions and a conversation to try. The MCP example launches two real server processes with the official Python client. Host-specific setup is documented separately.
 
-```bash
-curl -s http://127.0.0.1:8765/health
-curl -s -X POST http://127.0.0.1:8765/v1/memories \
-  -H 'content-type: application/json' \
-  -d '{"namespace":"demo","agent_id":"assistant","type":"preference","text":"The user prefers concise answers with concrete examples.","source":"conversation","confidence":0.9,"tags":["style"]}'
-curl -s -X POST http://127.0.0.1:8765/v1/recall \
-  -H 'content-type: application/json' \
-  -d '{"namespace":"demo","agent_id":"assistant","query":"How should I write?","limit":5}'
-```
+## How it works
 
-Or use the Python client:
+<p align="center"><img src="docs/architecture.svg" alt="Agents use MindMesh through a scoped API. SQLite stores memories and their revisions." width="940" /></p>
+
+**Read current information at the point of use.** A shared key such as `meeting.earliest` has one default and one optional temporary override. Look it up again before planning. The service resolves expiry before returning data, so a matching old value cannot leak into recall while masked.
+
+**Resume with one next step.** Write a checkpoint such as `task.podcast.next` when a step finishes. In a new session list `task.` keys, then request only the selected task. Use the version you read when replacing it.
+
+**Spend context on the task.** Exact keys come first. An optional query fills the remaining space with matching unkeyed notes. The response distinguishes missing fields from fields skipped for space. The budget counts characters of memory text and excludes JSON metadata.
 
 ```python
+from datetime import datetime, time, timedelta, timezone
 from mindmesh import MindMesh
 
-memory = MindMesh("http://127.0.0.1:8765", namespace="my-product", agent_id="support-agent")
-memory.remember("The billing export is under Settings → Data", kind="procedure", source="verified-task")
-context = memory.recall("Where can I export billing data?", limit=5)
-prompt_context = "\n".join(f"- {item['text']}" for item in context)
+memory = MindMesh.local("private.sqlite3", namespace="me", agent_id="personal")
+key = "meeting.earliest"
+zone = timezone(timedelta(hours=8))
+tomorrow = datetime.now(zone).date() + timedelta(days=1)
+midnight = datetime.combine(tomorrow, time.min, tzinfo=zone)
+
+# Use an empty demo profile. Version 0 means create only.
+memory.remember("10:00", key=key, kind="preference", source="user", expected_version=0)
+memory.remember("14:00", key=key, kind="preference", source="user",
+                expires_at=midnight.isoformat(), expected_version=0)
+print(memory.context([key])["memories"][0]["text"])  # 14:00
+print(memory.context([key], at=midnight.isoformat())["memories"][0]["text"])  # 10:00
 ```
 
-## Integrate with any agent
+For HTTP, run `python -m mindmesh serve --db ./private.sqlite3` and use `MindMesh(namespace="me", agent_id="personal")`. Run `python -m examples.agent_loop` in a second terminal to try a daily briefing in a separate demo profile. [See all routes and conflict handling](docs/DESIGN.md).
 
-The integration contract is deliberately framework-neutral:
+## What changes with feedback?
 
-1. Before planning, call `POST /v1/recall` with the user request and a token/item budget.
-2. Add the returned memories as a clearly marked context block, preserving source and confidence.
-3. After an interaction, call `POST /v1/memories` for stable preferences, verified facts, reusable procedures, or lessons. Do not blindly save chain-of-thought or entire transcripts.
-4. After a tool result or user correction, call `POST /v1/feedback` against the relevant memory IDs.
-5. Periodically review candidates and stale/contradicted records; promote, supersede, or forget them.
+<p align="center"><img src="docs/memory-lifecycle.svg" alt="Capture a candidate, recall it in a later task, record evidence and review its history." width="940" /></p>
 
-This pattern works with LangChain, LlamaIndex, AutoGen, CrewAI, OpenAI-compatible agents, local agents, and custom loops because the API accepts ordinary JSON over HTTP. Framework adapters can be thin wrappers around the same contract; no framework is required by the core.
+- A helpful or unhelpful vote adjusts the ranking of matching notes. Its influence is capped at 15% of the base score. A note with zero term overlap stays out.
+- A correction saves both versions, clears previous votes and returns the item to candidate status. To restore earlier text, submit it as a new correction from the [revision history](docs/DESIGN.md#feedback-and-recovery).
+- Promotion requires more helpful than unhelpful votes. A verified memory returns to candidate status if that support disappears.
 
-### API
+## Scope and privacy
 
-- `GET /health` — liveness and storage status
-- `POST /v1/memories` — create or merge a memory candidate
-- `POST /v1/recall` — retrieve relevant memories; increments usage counters
-- `POST /v1/feedback` — record `helpful`, `unhelpful`, or `correction` (corrections require `corrected_text` and create before/after revisions)
-- `GET /v1/memories/{id}` — inspect record and revision history
-- `POST /v1/memories/{id}/promote` — promote a supported candidate
-- `POST /v1/memories/{id}/forget` — soft-delete a record
-- `GET /v1/export?namespace=...` — export a namespace as JSON
+This early release uses lexical matching and explicit tool calls. Your agent interprets the user's language, supplies the timezone and talks to calendars or other services. MindMesh does not book events, wake up on its own, train model weights or parse your entire chat history.
 
-All writes should be scoped to a namespace and agent identity. The service binds to localhost by default and has no authentication; do not expose it to an untrusted network without placing it behind an authenticated gateway.
+Use one private profile per trust boundary. Namespaces select data and provide no authentication. Keep the HTTP server on loopback. The SQLite file contains plaintext history. Expiry and forgetting remove items from active recall while retaining the audit trail. [Storage and migration details](docs/DESIGN.md)
 
-## How memory evolves
+## Contribute
 
-<p align="center"><img src="docs/memory-lifecycle.svg" alt="MindMesh memory lifecycle: observation, candidate, later task feedback, evidence-gated promotion, and audit" width="940" /></p>
+If this helps your assistant, star [MindMesh](https://github.com/Mr-dong/MindMesh) to follow development. The most useful [issue](https://github.com/Mr-dong/MindMesh/issues/new) is a short, fictional conversation, what you expected the assistant to remember, and what it actually retrieved. Upcoming work includes better multilingual matching, retention controls and host-specific evaluations.
 
-```mermaid
-flowchart LR
-  O[Observation] --> C[Candidate memory]
-  C --> R[Retrieve in a later task]
-  R --> F[Outcome feedback]
-  F --> P{Evidence threshold}
-  P -->|supported| V[Promote new revision]
-  P -->|weak or conflicting| Q[Keep tentative / flag review]
-  V --> H[History and rollback path]
-```
-
-The current implementation records feedback and keeps revision snapshots. Evolution is intentionally bounded: promotion requires more helpful than unhelpful feedback, and corrections update the memory text while keeping before/after snapshots. The future evolution roadmap adds an evaluator interface, contradiction detection, decay policies, and benchmark-driven policy tuning. Any autonomous update must remain inspectable, attributable, and reversible.
-
-## Design principles
-
-- **Memory is not a transcript:** retain compact, reusable knowledge, not every token.
-- **Evidence before confidence:** distinguish a candidate from a verified or promoted memory.
-- **Retrieval is a budget:** return a small, relevant context instead of flooding the prompt.
-- **Corrections are first-class:** negative feedback and supersession are data, not deletion of history.
-- **Portable by default:** stable HTTP schema, local-first storage, framework adapters at the edge.
-- **User control:** namespace isolation, export, inspect, forget, and auditability.
-- **No hidden model claims:** the core is deterministic; an LLM can be supplied by an adapter for extraction or evaluation, but is not required.
-
-## Roadmap
-
-- [x] Local HTTP memory service and Python client
-- [x] SQLite storage, namespaces, provenance, recall, feedback, revisions, export, forget
-- [ ] Embedding interface and optional vector database backends
-- [ ] Framework adapter examples (LangChain, CrewAI, AutoGen, LlamaIndex)
-- [ ] Contradiction detection, time-aware decay, and policy-based retention
-- [ ] Evaluator hooks and reproducible memory-evolution benchmark
-- [ ] Authentication, tenancy, and production deployment profiles
-- [ ] Web console for memory inspection and review
-
-## Project layout
-
-```text
-mindmesh/
-  __init__.py       Python client and public API
-  __main__.py       CLI entry point
-  server.py         HTTP routes and validation
-  store.py          SQLite persistence and evolution ledger
-  scoring.py        Explainable lexical retrieval scoring
-examples/
-  agent_loop.py     Framework-neutral integration example
-docs/
-  DESIGN.md         Data model, safety boundaries, roadmap
-  LAUNCH.md         Public launch copy and contribution asks
-```
-
-## Contributing
-
-The highest-value early contributions are framework adapters, retrieval evaluations, memory-quality datasets, and privacy/security review. Please open an issue with a minimal example and expected behavior. See [DESIGN.md](docs/DESIGN.md) for extension points and [LAUNCH.md](docs/LAUNCH.md) for the project announcement draft.
-
-## License
-
-Apache-2.0. See [LICENSE](LICENSE).
-
-## Acknowledgements
-
-MindMesh is inspired by the broader research direction of recursive self-improvement systems, including [AetherLabsAI/RSIAgent](https://github.com/AetherLabsAI/RSIAgent). It is an independent project and is not affiliated with or endorsed by AetherLabsAI.
+[Apache-2.0](LICENSE) · Inspired by research on iterative improvement, including [RSIAgent](https://github.com/AetherLabsAI/RSIAgent). MindMesh is an independent project.
