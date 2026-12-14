@@ -39,6 +39,8 @@ def handler(store):
                     return self.reply(200,{"memories":store.recall(d["namespace"],d["agent_id"],d["query"],limit,score)})
                 if p=="/v1/feedback":
                     if d.get("outcome") not in ("helpful","unhelpful","correction"):return self.reply(400,{"error":"outcome must be helpful, unhelpful, or correction"})
+                    if d.get("outcome")=="correction" and (not isinstance(d.get("corrected_text"),str) or not d["corrected_text"].strip()):
+                        return self.reply(400,{"error":"corrected_text is required for correction feedback"})
                     item=store.feedback(d)
                     return self.reply(200,{"memory":item}) if item else self.reply(404,{"error":"memory not found"})
                 parts=p.strip("/").split("/")
