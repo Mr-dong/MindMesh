@@ -24,11 +24,19 @@ async def handoff(path):
     async with Client(server) as client:
         tools = await client.list_tools()
         print("Available tools", [tool.name for tool in tools.tools])
+        suggestion = await call(client, "memory_suggest", key="briefing.style",
+                                text="Three bullets", source="User requested shorter briefings")
+        pending = await call(client, "memory_suggestions")
+        assert pending["suggestions"][0]["id"] == suggestion["id"]
+        # Simulate an explicit user approval in this synthetic demo.
+        await call(client, "memory_review", suggestion_id=suggestion["id"], decision="accept")
         saved = await call(client, "memory_save", key=key, kind="task",
                            text="Outline approved. Draft three guest questions.", source="user")
         print("Session 1 saved", saved["text"])
 
     async with Client(server) as client:
+        style = await call(client, "memory_context", keys=["briefing.style"])
+        assert style["memories"][0]["text"] == "Three bullets"
         page = await call(client, "memory_keys", prefix="task.")
         context = await call(client, "memory_context", keys=page["keys"], max_chars=300)
         task = context["memories"][0]

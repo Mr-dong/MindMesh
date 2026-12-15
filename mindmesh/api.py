@@ -71,6 +71,18 @@ def request(store, method, path, data=None):
         if not isinstance(prefix, str) or not isinstance(after, str):
             raise ValueError("prefix and after must be strings")
         return store.keys(ns, agent, prefix, after)
+    if url.path == "/v1/suggestions":
+        return {"suggestions": store.suggestions(ns, agent, data.get("limit", 20))}
+    if url.path == "/v1/suggest":
+        return {"suggestion": store.suggest(
+            ns, agent, key=require_text(data, "key"), text=require_text(data, "text"),
+            source=require_text(data, "source"), kind=data.get("kind", "preference"),
+            expires_at=data.get("expires_at"),
+        )}
+    if url.path == "/v1/review":
+        return {"suggestion": found(store.review(
+            ns, agent, require_text(data, "id"), require_text(data, "decision")
+        ))}
     if url.path == "/v1/forget-key":
         return store.forget_key(ns, agent, require_text(data, "key"), data.get("expected_version"))
     if url.path == "/v1/feedback":

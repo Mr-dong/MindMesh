@@ -45,6 +45,9 @@ Add the following to the assistant's instructions. Some clients prefix tool name
 
 | Tool | When to call it | Important details |
 | --- | --- | --- |
+| `memory_suggest` | A possible preference emerges | Provide a stable key, short text and source. The suggestion is excluded from recall. |
+| `memory_suggestions` | The user wants to review suggestions | Lists pending items for this profile, up to the requested limit. |
+| `memory_review` | The user explicitly accepts or dismisses a displayed suggestion | Pass `suggestion_id` and `decision`. A changed target causes a conflict on acceptance. |
 | `memory_keys` | “What was I working on?” | `prefix="task."` returns field names. Pass `next` as `after` to page. |
 | `memory_context` | Immediately before making a suggestion | `keys` are ordered. `query` searches additional unkeyed notes. `at` selects a future instant. Check `missing_keys` and `omitted_keys`. |
 | `memory_save` | A confirmed preference or completed step | `key` identifies a field. Supply `expires_at` only for the temporary layer. Omit `key` for a searchable note. |
@@ -57,5 +60,7 @@ Add the following to the assistant's instructions. Some clients prefix tool name
 2. “Today only, make that 14:00.” Save an override with a deadline at the next local midnight.
 3. In a new chat, ask “What is the earliest time for tomorrow?” Query at a future time tomorrow. The default is `10:00`.
 4. “Cancel today's exception.” Forget only the override ID. “Forget my meeting preference” retires the whole key.
+
+For tentative observations, use `memory_suggest` and show the proposed text and source to the user. Call `memory_review` only after the user chooses. If a conflict occurs, dismiss the stale suggestion and ask about the current value. 对尚未确认的偏好先提出建议，展示内容和来源，用户明确选择后再接受或忽略。
 
 This is a tool integration. The host must decide to invoke it. Enabling the server does not replace the host's existing memory plugin, ingest old chats or connect to a calendar. Avoid duplicating time-sensitive preferences across multiple stores.

@@ -19,6 +19,9 @@ Every POST accepts a JSON object including `namespace` and `agent_id`. Pass both
 | `GET /health` | Service liveness |
 | `POST /v1/memories` | `text` plus optional `type`, `key`, `expires_at`, `source`, `confidence`, `tags` and `expected_version` |
 | `POST /v1/keys` | Optional `prefix` and `after`. Up to 50 effective names plus a `next` cursor |
+| `POST /v1/suggest` | `key`, `text`, `source`, optional `kind` and `expires_at`. Queue a suggestion without changing active memory |
+| `POST /v1/suggestions` | Optional `limit` (1–100). List pending suggestions for the profile |
+| `POST /v1/review` | `id` and `decision` (`accept` or `dismiss`). Acceptance checks the captured target version atomically |
 | `POST /v1/context` | Up to 20 ordered `keys` and/or `query`. Optional `at`, `limit` and `max_chars`. Returns memories, used_chars, missing_keys and omitted_keys |
 | `POST /v1/recall` | `query` over all effective text, optional `limit` and `max_chars`. Returns `memories` |
 | `POST /v1/feedback` | `memory_id`, `outcome`, optional `note` and `expected_version`. Corrections require `corrected_text` |
@@ -57,6 +60,10 @@ A version identifies text and its deadline. Feedback votes and usage counters do
 Requested keys come first in caller order. Values that cannot fit are skipped whole. Resolve `omitted_keys` with a narrower request or a larger budget. Ask the user for necessary `missing_keys`. The optional context query searches unkeyed notes only. Free-text recall also searches visible keyed values. Neither searches revisions.
 
 A positive overlap of English word tokens or Chinese characters is required. The base score combines normalized overlap (72%), confidence (18%) and freshness (10%, exponential decay over 180 days). Multiply by `1 + 0.15 × (helpful − unhelpful) / (helpful + unhelpful + 2)` and cap at 1. Votes only reorder lexical matches. They never override a named preference. Retrieval scans candidate text within the selected profile. There is no vector backend.
+
+## Suggested memories
+
+Use `memory.suggest(key, text, source="...")` for an uncertain observation. Display the pending items from `memory.suggestions()` and call `memory.review(id, "accept")` or `"dismiss"` after the user's decision. Suggestions are scoped to the same profile and excluded from context until accepted. Repeating an identical suggestion returns its existing state, including a dismissal. Acceptance uses the target layer's version at suggestion time. If it changed, the operation leaves the suggestion pending and raises a conflict. An expired temporary suggestion must be dismissed. The queue stores source and text in plaintext. The host is responsible for obtaining consent and avoiding sensitive data.
 
 ## Feedback and recovery
 

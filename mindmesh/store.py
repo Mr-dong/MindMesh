@@ -1,10 +1,11 @@
 """SQLite persistence, scoped retrieval and revision history."""
 
 import json
+import hashlib
 import sqlite3
 import time
 import uuid
-from contextlib import closing, contextmanager
+from contextlib import closing, contextmanager, nullcontext
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -87,6 +88,13 @@ class Store:
             """)
             db.execute("""CREATE INDEX IF NOT EXISTS revisions_by_memory
                           ON revisions(memory_id, id)""")
+            db.execute("""
+                CREATE TABLE IF NOT EXISTS suggestions(
+                    id TEXT PRIMARY KEY, namespace TEXT NOT NULL, agent_id TEXT NOT NULL,
+                    fingerprint TEXT NOT NULL, payload TEXT NOT NULL,
+                    status TEXT NOT NULL, created_at REAL NOT NULL, reviewed_at REAL,
+                    memory_id TEXT, UNIQUE(namespace, agent_id, fingerprint))
+            """)
 
     @contextmanager
     def db(self, write=False):
@@ -160,7 +168,7 @@ class Store:
         item.update(text=text, source=source, confidence=confidence, status="candidate",
                     version=version, helpful=0, unhelpful=0, uses=0)
 
-    def remember(self, data):
+    def remember(self, data, *, connection=None):
         scope = (data["namespace"], data["agent_id"])
         text = data["text"].strip()
         key = data.get("key")
@@ -171,7 +179,7 @@ class Store:
         confidence = float(data.get("confidence", 0.6))
         source = data.get("source", "agent")
         tags = sorted(set(data.get("tags", [])))
-        with self.db(write=True) as db:
+        with (self.db(write=True) if connection is None else nullcontext(connection)) as db:
             now = self.clock()
             expires_at = future_timestamp(data.get("expires_at"), now)
             if key is None:
@@ -205,6 +213,79 @@ class Store:
                 action = "correction"
             item["expires_at"] = expires_at
             return self._save(db, item, action, source, now)
+
+    def suggest(self, namespace, agent_id, *, key, text, source, kind="preference",
+                expires_at=None):
+        """Queue an explicit observation for review. It never enters recall directly."""
+        validate_key(key)
+        if not isinstance(text, str) or not text.strip() or len(text) > 4000:
+            raise ValueError("text must contain 1–4000 characters")
+        if not isinstance(source, str) or not source.strip() or len(source) > 500:
+            raise ValueError("source must contain 1–500 characters")
+        if kind not in ("preference", "task", "fact", "procedure", "lesson"):
+            raise ValueError("unsupported memory kind")
+        with self.db(write=True) as db:
+            now = self.clock()
+            future_timestamp(expires_at, now)
+            payload = dict(key=key, text=text.strip(), source=source, type=kind,
+                           expires_at=expires_at)
+            # Repeated observations must not reopen a dismissed suggestion.
+            fingerprint = hashlib.sha256(json.dumps(
+                [key, text.strip(), expires_at], ensure_ascii=False
+            ).encode()).hexdigest()
+            existing = db.execute("""SELECT * FROM suggestions WHERE namespace=?
+                AND agent_id=? AND fingerprint=?""", (namespace, agent_id, fingerprint)).fetchone()
+            if existing:
+                return self._suggestion(existing)
+            target = db.execute("""SELECT version, expires_at FROM memories
+                WHERE namespace=? AND agent_id=? AND key=? AND status!='forgotten'
+                AND (expires_at IS NOT NULL)=?""",
+                (namespace, agent_id, key, expires_at is not None)).fetchone()
+            payload["expected_version"] = (
+                target["version"] if target and
+                (target["expires_at"] is None or target["expires_at"] > now) else 0
+            )
+            ident = str(uuid.uuid4())
+            db.execute("""INSERT INTO suggestions
+                (id, namespace, agent_id, fingerprint, payload, status, created_at)
+                VALUES(?,?,?,?,?,'pending',?)""",
+                (ident, namespace, agent_id, fingerprint, json.dumps(payload, ensure_ascii=False), now))
+            return self._suggestion(db.execute("SELECT * FROM suggestions WHERE id=?", (ident,)).fetchone())
+
+    @staticmethod
+    def _suggestion(row):
+        return dict(id=row["id"], status=row["status"], created_at=row["created_at"],
+                    reviewed_at=row["reviewed_at"], memory_id=row["memory_id"],
+                    **json.loads(row["payload"]))
+
+    def suggestions(self, namespace, agent_id, limit=20):
+        if type(limit) is not int or not 1 <= limit <= 100:
+            raise ValueError("limit must be between 1 and 100")
+        with self.db() as db:
+            rows = db.execute("""SELECT * FROM suggestions WHERE namespace=? AND agent_id=?
+                AND status='pending' ORDER BY created_at, id LIMIT ?""", (namespace, agent_id, limit))
+            return [self._suggestion(row) for row in rows]
+
+    def review(self, namespace, agent_id, ident, decision):
+        if decision not in ("accept", "dismiss"):
+            raise ValueError("decision must be accept or dismiss")
+        with self.db(write=True) as db:
+            row = db.execute("""SELECT * FROM suggestions WHERE id=? AND namespace=? AND agent_id=?""",
+                             (ident, namespace, agent_id)).fetchone()
+            if not row:
+                return None
+            if row["status"] != "pending":
+                raise VersionConflict("suggestion already reviewed")
+            now = self.clock()
+            memory_id = None
+            if decision == "accept":
+                payload = json.loads(row["payload"])
+                item = self.remember(dict(payload, namespace=namespace, agent_id=agent_id),
+                                     connection=db)
+                memory_id = item["id"]
+            db.execute("UPDATE suggestions SET status=?, reviewed_at=?, memory_id=? WHERE id=?",
+                       ("accepted" if decision == "accept" else "dismissed", now, memory_id, ident))
+            return self._suggestion(db.execute("SELECT * FROM suggestions WHERE id=?", (ident,)).fetchone())
 
     @staticmethod
     def _effective(db, namespace, agent_id, now, keys=None, notes=True):

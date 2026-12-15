@@ -27,6 +27,14 @@ python -m examples.personal_agent
 
 [See the scheduling example](examples/personal_agent.py) · [Run the MCP handoff](examples/mcp_handoff.py) · [Build a daily briefing over HTTP](examples/agent_loop.py)
 
+**Proactive memory, with a review step.** When the host notices a possible preference, it can queue a suggestion with its source. The suggestion stays out of context until the user approves it. If another session changed the target memory in the meantime, acceptance fails safely.
+
+```bash
+python -m examples.memory_review
+```
+
+The [review demo](examples/memory_review.py) shows approval and a stale suggestion. The host decides when to suggest and asks the user before calling the review tool.
+
 Run `python -m unittest discover -s tests -v` to check [these memory behaviors](tests/test_personal_agent.py) offline, including timezone boundaries, stale writes, profile isolation and feedback.
 
 ## Plug it into your personal agent

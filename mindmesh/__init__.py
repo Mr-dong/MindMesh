@@ -51,6 +51,19 @@ class MindMesh:
     def keys(self, prefix="", after=""):
         return self._call("/v1/keys", {"prefix": prefix, "after": after})
 
+    def suggest(self, key, text, *, source, kind="preference", expires_at=None):
+        """Queue a possible memory without adding it to active context."""
+        return self._call("/v1/suggest", {
+            "key": key, "text": text, "source": source, "kind": kind, "expires_at": expires_at,
+        })["suggestion"]
+
+    def suggestions(self, limit=20):
+        return self._call("/v1/suggestions", {"limit": limit})["suggestions"]
+
+    def review(self, suggestion_id, decision):
+        """Accept or dismiss a suggestion after the user has reviewed it."""
+        return self._call("/v1/review", {"id": suggestion_id, "decision": decision})["suggestion"]
+
     def context(self, keys=None, *, query="", limit=10, max_chars=1200, at=None):
         return self._call("/v1/context", {
             "keys": [] if keys is None else keys, "query": query,

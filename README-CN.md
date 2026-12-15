@@ -27,6 +27,14 @@ python -m examples.personal_agent
 
 [日程安排](examples/personal_agent.py) · [跨进程接续任务](examples/mcp_handoff.py) · [每日简报](examples/agent_loop.py)
 
+**主动提出记忆，确认后使用。** 宿主发现可能的偏好时，可以连同来源放入待确认队列。用户确认前，候选内容不会进入上下文。如果其他会话已经修改目标记忆，接受操作会提示冲突。
+
+```bash
+python -m examples.memory_review
+```
+
+[待确认记忆示例](examples/memory_review.py)展示确认和过期建议的处理。由宿主决定何时提出建议，并在调用审核工具前取得用户确认。
+
 在仓库根目录运行 `python -m unittest discover -s tests -v`，即可离线验证[这些记忆行为](tests/test_personal_agent.py)，包括跨时区到期、旧会话写入冲突、档案隔离和反馈排序。
 
 ## 接到自己的个人助理里
@@ -83,7 +91,7 @@ print(memory.context([key], at=midnight.isoformat())["memories"][0]["text"])  # 
 
 ## 当前能力与隐私
 
-MindMesh 目前是早期基础版本。宿主 Agent 负责理解自然语言、判断哪些内容值得记住、提供时区和调用日历。MindMesh 按调用读写记忆，使用词项匹配，不会自行安排会议、主动唤醒、训练模型或读取整段聊天记录。
+MindMesh 目前是早期基础版本。宿主 Agent 负责理解自然语言、判断哪些内容值得记住、提供时区和调用日历。MindMesh 按调用读写记忆，使用词项匹配，不会自行安排会议、主动唤醒、训练模型或读取整段聊天记录。待确认队列需要宿主主动提交和展示。
 
 不同用户、工作与私人场景建议使用独立档案。命名空间用于区分数据，服务没有身份认证。HTTP 默认只监听本机。SQLite 明文保存数据，过期和遗忘会让记忆退出召回，磁盘上的修订历史仍会保留。[存储与升级说明](docs/DESIGN.md)
 
