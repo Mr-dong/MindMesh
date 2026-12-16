@@ -20,7 +20,9 @@ def request(store, method, path, data=None):
     url = urlsplit(path)
     if method == "GET":
         if url.path == "/health":
-            return {"ok": True, "service": "mindmesh"}
+            with store.db() as db:
+                db.execute("SELECT count(*) FROM memories").fetchone()
+            return {"ok": True, "service": "mindmesh", "storage": "ok"}
         data = {k: v[0] for k, v in parse_qs(url.query, keep_blank_values=True).items()}
     if not isinstance(data, dict):
         raise ValueError("a JSON object is required")

@@ -6,6 +6,19 @@
 
 MindMesh gives a personal AI assistant persistent preferences, expiring exceptions and task checkpoints. It runs locally on SQLite. Use it from Python, over HTTP or as an MCP server for tools such as OpenClaw and Hermes Agent.
 
+## Start the local service with Docker
+
+With Docker and Docker Compose installed, clone the repository and run:
+
+```bash
+git clone https://github.com/Mr-dong/MindMesh.git
+cd MindMesh
+docker compose up -d --build
+curl http://127.0.0.1:8765/health
+```
+
+The HTTP API is exposed on the host's loopback address and its SQLite database persists in the `mindmesh-data` Docker volume. Try the HTTP example and see backup, upgrade and troubleshooting instructions in the [deployment guide](docs/DEPLOYMENT.md). Docker provides the HTTP service. MCP remains a separate local stdio integration described in the [agent integration guide](docs/INTEGRATIONS.md).
+
 ## Try it in one terminal
 
 Python 3.10+ is enough for the local demo. It uses a temporary SQLite file, sample free slots and a simulated clock. No model key or calendar account is needed.
@@ -95,7 +108,9 @@ This early release uses lexical matching and explicit tool calls. Your agent int
 
 Use one private profile per trust boundary. Namespaces select data and provide no authentication. Keep the HTTP server on loopback. The SQLite file contains plaintext history. Expiry and forgetting remove items from active recall while retaining the audit trail. [Storage and migration details](docs/DESIGN.md)
 
-## Contribute
+## Research and contribute
+
+The [architecture review](docs/RESEARCH.md) compares ideas from Mem0, Graphiti, Supermemory and Letta with the capabilities implemented here.
 
 If this helps your assistant, star [MindMesh](https://github.com/Mr-dong/MindMesh) to follow development. The most useful [issue](https://github.com/Mr-dong/MindMesh/issues/new) is a short, fictional conversation, what you expected the assistant to remember, and what it actually retrieved. Upcoming work includes better multilingual matching, retention controls and host-specific evaluations.
 

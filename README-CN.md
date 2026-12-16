@@ -6,6 +6,19 @@
 
 MindMesh 帮个人 Agent 记住长期偏好、临时例外和没做完的任务。数据保存在本地 SQLite，可通过 Python、HTTP 或 MCP 接入。你可以把它作为 OpenClaw、Hermes Agent 等个人助理的记忆工具。
 
+## 一条命令启动本地服务
+
+安装 Docker 和 Docker Compose 后，克隆项目并启动。
+
+```bash
+git clone https://github.com/Mr-dong/MindMesh.git
+cd MindMesh
+docker compose up -d --build
+curl http://127.0.0.1:8765/health
+```
+
+HTTP 接口只映射到本机，SQLite 数据保存在 Docker 卷中。[部署指南](docs/DEPLOYMENT.md)包含接口示例、备份和更新步骤。Docker 启动的是 HTTP 服务，MCP 使用单独的本地进程接入，见[个人助理接入指南](docs/INTEGRATIONS.md)。
+
 ## 先看一次真实的记忆读写
 
 需要 Python 3.10+。示例使用临时 SQLite 数据库、模拟时钟和虚构的日历空档，无需模型密钥或日历账号。
@@ -95,7 +108,9 @@ MindMesh 目前是早期基础版本。宿主 Agent 负责理解自然语言、�
 
 不同用户、工作与私人场景建议使用独立档案。命名空间用于区分数据，服务没有身份认证。HTTP 默认只监听本机。SQLite 明文保存数据，过期和遗忘会让记忆退出召回，磁盘上的修订历史仍会保留。[存储与升级说明](docs/DESIGN.md)
 
-## 参与项目
+## 参考项目与参与开发
+
+[架构调研](docs/RESEARCH.md)整理了 Mem0、Graphiti、Supermemory 和 Letta 的设计思路，以及 MindMesh 当前实现的范围。
 
 如果 MindMesh 帮你少重复了一次偏好，欢迎给 [项目点 Star](https://github.com/Mr-dong/MindMesh)。也欢迎用虚构对话[提交 Issue](https://github.com/Mr-dong/MindMesh/issues/new)，说明你希望助理记住什么、它实际取回了什么。下一步计划改进多语言检索、留存控制和宿主接入评估。
 

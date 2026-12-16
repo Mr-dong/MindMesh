@@ -4,6 +4,7 @@ import argparse
 import json
 import logging
 import os
+import sqlite3
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -63,11 +64,37 @@ def main():
     mcp = sub.add_parser("mcp", help="run a scoped MCP server over stdio")
     config = sub.add_parser("config", help="print MCP configuration without editing any files")
     config.add_argument("client", choices=("openclaw", "hermes", "generic"))
+    backup = sub.add_parser("backup", help="create a consistent SQLite backup")
+    backup.add_argument("--db", required=True, help="existing database file")
+    backup.add_argument("--output", required=True, help="new backup file (must not already exist)")
     for command in (mcp, config):
         command.add_argument("--db", required=True)
         command.add_argument("--namespace", required=True)
         command.add_argument("--agent-id", default="personal")
     args = parser.parse_args()
+    if args.command == "backup":
+        source = Path(args.db).expanduser().resolve()
+        destination = Path(args.output).expanduser().resolve()
+        if not source.is_file():
+            parser.error("source database does not exist")
+        if source == destination:
+            parser.error("source and destination must differ")
+        try:
+            fd = os.open(destination, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+        except FileExistsError:
+            parser.error("backup destination already exists")
+        os.close(fd)
+        try:
+            with sqlite3.connect(source.as_uri() + "?mode=ro", uri=True) as src:
+                with sqlite3.connect(destination) as dst:
+                    src.backup(dst)
+                    if dst.execute("PRAGMA quick_check").fetchone()[0] != "ok":
+                        raise RuntimeError("backup integrity check failed")
+        except Exception:
+            destination.unlink(missing_ok=True)
+            raise
+        print(f"Backup created at {destination}")
+        return
     if args.command == "config":
         entry = {
             "command": os.path.abspath(sys.executable),
