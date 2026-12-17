@@ -58,6 +58,8 @@ class DeploymentTests(unittest.TestCase):
             try:
                 self.assertEqual(call(server, "/v1/context", {"keys": ["style"]})
                                  ["memories"][0]["text"], "brief")
+                matches = call(server, "/v1/recall", {"query": "style", "kinds": ["fact"]})
+                self.assertEqual([item["text"] for item in matches["memories"]], ["brief"])
                 self.assertEqual(Store(backup).context("test", "personal", ["style"])
                                  ["memories"][0]["text"], "brief")
             finally:

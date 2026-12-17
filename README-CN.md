@@ -4,7 +4,9 @@
 
 **“我平时 10 点以后开会，只有今天要等到下午 2 点。”** 如果现在让助理约明天的会，它该推荐几点？
 
-MindMesh 帮个人 Agent 记住长期偏好、临时例外和没做完的任务。数据保存在本地 SQLite，可通过 Python、HTTP 或 MCP 接入。你可以把它作为 OpenClaw、Hermes Agent 等个人助理的记忆工具。
+MindMesh 是面向个人 AI Agent 的自托管长期记忆层。大模型助理可以保存长期偏好、临时例外和任务进度，数据保存在本地 SQLite。支持 Python、HTTP 和 Model Context Protocol（MCP），可作为 OpenClaw、Hermes Agent 等宿主的外部记忆工具。
+
+做上下文工程（Context Engineering）时，可以按键读取已确认的条件，按正文或标签查找相关经验，再按预算把需要的记忆交给模型。助理也可以提出记忆建议，交给用户确认。
 
 ## 一条命令启动本地服务
 
@@ -40,6 +42,14 @@ python -m examples.personal_agent
 
 [日程安排](examples/personal_agent.py) · [跨进程接续任务](examples/mcp_handoff.py) · [每日简报](examples/agent_loop.py)
 
+**忘了记忆键名，也能找到上次做到哪。** 新会话里问“播客做到哪了”，助理可以按正文、键名或标签找回任务，并用类型和项目标签缩小范围。连续中文词组的匹配权重高于离散的单字。
+
+```bash
+python -m examples.memory_search
+```
+
+[记忆搜索示例](examples/memory_search.py)使用虚构任务和本地 SQLite。MCP 调用 `memory_search`，Python 调用 `recall(query, kinds=["task"], tags=["personal"], max_chars=200)`。安排未来事项时，用返回的键名和目标时间再调用 `memory_context`，可以读取当时有效的偏好。
+
 **主动提出记忆，确认后使用。** 宿主发现可能的偏好时，可以连同来源放入待确认队列。用户确认前，候选内容不会进入上下文。如果其他会话已经修改目标记忆，接受操作会提示冲突。
 
 ```bash
@@ -48,7 +58,7 @@ python -m examples.memory_review
 
 [待确认记忆示例](examples/memory_review.py)展示确认和过期建议的处理。由宿主决定何时提出建议，并在调用审核工具前取得用户确认。
 
-在仓库根目录运行 `python -m unittest discover -s tests -v`，即可离线验证[这些记忆行为](tests/test_personal_agent.py)，包括跨时区到期、旧会话写入冲突、档案隔离和反馈排序。
+在仓库根目录运行 `python -m unittest discover -s tests -v`，即可验证跨时区到期、旧会话写入冲突、档案隔离、检索、反馈排序和本地 HTTP 持久化。
 
 ## 接到自己的个人助理里
 
@@ -112,6 +122,6 @@ MindMesh 目前是早期基础版本。宿主 Agent 负责理解自然语言、�
 
 [架构调研](docs/RESEARCH.md)整理了 Mem0、Graphiti、Supermemory 和 Letta 的设计思路，以及 MindMesh 当前实现的范围。
 
-如果 MindMesh 帮你少重复了一次偏好，欢迎给 [项目点 Star](https://github.com/Mr-dong/MindMesh)。也欢迎用虚构对话[提交 Issue](https://github.com/Mr-dong/MindMesh/issues/new)，说明你希望助理记住什么、它实际取回了什么。下一步计划改进多语言检索、留存控制和宿主接入评估。
+如果 MindMesh 帮你的助理接续了任务或记住了偏好，欢迎给[项目点 Star](https://github.com/Mr-dong/MindMesh)关注更新。遇到记忆召回问题时，欢迎用虚构对话[提交 Issue](https://github.com/Mr-dong/MindMesh/issues/new)，说明预期和实际召回的内容。
 
 [Apache-2.0](LICENSE) · 项目受到 [RSIAgent](https://github.com/AetherLabsAI/RSIAgent) 等研究启发，独立开发。

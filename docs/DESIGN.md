@@ -23,7 +23,7 @@ Every POST accepts a JSON object including `namespace` and `agent_id`. Pass both
 | `POST /v1/suggestions` | Optional `limit` (1–100). List pending suggestions for the profile |
 | `POST /v1/review` | `id` and `decision` (`accept` or `dismiss`). Acceptance checks the captured target version atomically |
 | `POST /v1/context` | Up to 20 ordered `keys` and/or `query`. Optional `at`, `limit` and `max_chars`. Returns memories, used_chars, missing_keys and omitted_keys |
-| `POST /v1/recall` | `query` over all effective text, optional `limit` and `max_chars`. Returns `memories` |
+| `POST /v1/recall` | `query` over effective text, keys and tags. Optional `limit`, `max_chars`, `kinds` and `tags`. Returns `memories` |
 | `POST /v1/feedback` | `memory_id`, `outcome`, optional `note` and `expected_version`. Corrections require `corrected_text` |
 | `GET /v1/memories/{id}` | Current record with a `revisions` array in write order |
 | `POST /v1/memories/{id}/promote` | Requires more helpful than unhelpful votes. Optional `expected_version` and `note` |
@@ -57,9 +57,11 @@ A version identifies text and its deadline. Feedback votes and usage counters do
 
 `context` defaults to 10 items and 1,200 Unicode characters of memory text. `recall` defaults to five items without a character cap. The item limit is clamped to 1–20. The MCP context tool accepts up to 8,000 characters. JSON, metadata and the rest of the model prompt need their own budget.
 
-Requested keys come first in caller order. Values that cannot fit are skipped whole. Resolve `omitted_keys` with a narrower request or a larger budget. Ask the user for necessary `missing_keys`. The optional context query searches unkeyed notes only. Free-text recall also searches visible keyed values. Neither searches revisions.
+Requested keys come first in caller order. Values that cannot fit are skipped whole. Resolve `omitted_keys` with a narrower request or a larger budget. Ask the user for necessary `missing_keys`. The optional context query searches unkeyed notes only. Free-text recall also searches visible keyed values. Revisions and pending suggestions stay outside both retrieval paths.
 
-A positive overlap of English word tokens or Chinese characters is required. The base score combines normalized overlap (72%), confidence (18%) and freshness (10%, exponential decay over 180 days). Multiply by `1 + 0.15 × (helpful − unhelpful) / (helpful + unhelpful + 2)` and cap at 1. Votes only reorder lexical matches. They never override a named preference. Retrieval scans candidate text within the selected profile. There is no vector backend.
+Search requires lexical overlap with the text, key or a tag. It normalizes Unicode width and case, matches words and Chinese characters, and gives adjacent Chinese character pairs more weight. The lexical score is the better of the text match and the strongest label match scaled by 0.8. The base score combines this signal (72%), confidence (18%) and freshness (10%, exponential decay over 180 days). Multiply by `1 + 0.15 × (helpful − unhelpful) / (helpful + unhelpful + 2)` and cap at 1. Feedback adjusts matching memories. Exact key lookup follows the current time rules. Retrieval scans eligible records in one profile and runs without embeddings.
+
+Pass `kinds` to match any of the given stored types. Pass `tags` to require every given tag after width and case normalization. Kind names match exactly. Empty lists leave those filters open. MCP exposes this path as `memory_search`. The query is still required with filters.
 
 ## Suggested memories
 

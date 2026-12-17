@@ -9,7 +9,7 @@ from contextlib import closing, contextmanager, nullcontext
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .scoring import score
+from .scoring import normalize_label, score
 
 
 class VersionConflict(ValueError):
@@ -288,7 +288,7 @@ class Store:
             return self._suggestion(db.execute("SELECT * FROM suggestions WHERE id=?", (ident,)).fetchone())
 
     @staticmethod
-    def _effective(db, namespace, agent_id, now, keys=None, notes=True):
+    def _effective(db, namespace, agent_id, now, keys=None, notes=True, kinds=()):
         # Resolve overrides before considering relevance. A query matching only
         # the hidden default must not put it back into the prompt.
         params = [namespace, agent_id, now, now]
@@ -299,6 +299,9 @@ class Store:
                 choices.append("m.key IN (" + ",".join("?" for _ in keys) + ")")
                 params.extend(keys)
             selection = " AND (" + " OR ".join(choices) + ")"
+        if kinds:
+            selection += " AND m.type IN (" + ",".join("?" for _ in kinds) + ")"
+            params.extend(kinds)
         return db.execute("""
             SELECT m.* FROM memories m
             WHERE m.namespace=? AND m.agent_id=? AND m.status!='forgotten'
@@ -326,20 +329,23 @@ class Store:
                        [(item["id"],) for item in chosen])
         return chosen, omitted
 
-    def _rank(self, rows, query, now, score_fn):
+    def _rank(self, rows, query, now, score_fn, tags=()):
         matches = []
         for row in rows:
             item = self._dict(row)
+            if tags and not tags.issubset(normalize_label(tag) for tag in item["tags"]):
+                continue
             item["score"] = score_fn(query, item, now)
             if item["score"] > 0:
                 matches.append(item)
         return sorted(matches, key=lambda m: (-m["score"], -m["updated_at"], m["id"]))
 
-    def recall(self, namespace, agent_id, query, limit, score_fn=score, max_chars=None):
+    def recall(self, namespace, agent_id, query, limit, score_fn=score, max_chars=None,
+               *, kinds=(), tags=()):
         with self.db(write=True) as db:
             now = self.clock()
-            rows = self._effective(db, namespace, agent_id, now)
-            ranked = self._rank(rows, query, now, score_fn)
+            rows = self._effective(db, namespace, agent_id, now, kinds=kinds)
+            ranked = self._rank(rows, query, now, score_fn, {normalize_label(tag) for tag in tags})
             return self._select(db, ranked, limit, max_chars)[0]
 
     def context(self, namespace, agent_id, keys, query="", limit=10, max_chars=1200, at=None):

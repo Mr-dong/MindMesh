@@ -4,12 +4,12 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mindmesh-agent-memory"
-version = "0.4.0"
+version = "0.5.0"
 description = "Local SQLite memory for personal AI agents with temporary overrides, task handoffs and MCP tools"
 readme = "README.md"
 requires-python = ">=3.10"
 license = {file = "LICENSE"}
-keywords = ["personal-agent", "agent-memory", "mcp", "sqlite", "context-management"]
+keywords = ["personal-agent", "agent-memory", "agentic-memory", "llm", "long-term-memory", "context-engineering", "mcp", "sqlite", "self-hosted"]
 
 [project.optional-dependencies]
 mcp = ["mcp>=2.0,<3"]

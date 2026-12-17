@@ -4,7 +4,9 @@
 
 **“I can meet from 10 am most days. Today, make it 2 pm.”** What time should your assistant suggest for tomorrow?
 
-MindMesh gives a personal AI assistant persistent preferences, expiring exceptions and task checkpoints. It runs locally on SQLite. Use it from Python, over HTTP or as an MCP server for tools such as OpenClaw and Hermes Agent.
+MindMesh is a self-hosted long-term memory layer for personal AI agents. It gives LLM assistants persistent preferences, expiring exceptions and task checkpoints. Use it from Python, over HTTP or as a Model Context Protocol (MCP) server for hosts such as OpenClaw and Hermes Agent. Data stays in a local SQLite database.
+
+For context engineering, read confirmed constraints by key, find relevant past work by text or label, and pass only the memory that fits your context budget. The assistant can propose new memories for user review.
 
 ## Start the local service with Docker
 
@@ -40,6 +42,14 @@ python -m examples.personal_agent
 
 [See the scheduling example](examples/personal_agent.py) · [Run the MCP handoff](examples/mcp_handoff.py) · [Build a daily briefing over HTTP](examples/agent_loop.py)
 
+**Resume a task even when the new session has never seen its key.** Ask about the podcast and search for matching tasks. MindMesh searches text, keys and tags, gives contiguous Chinese phrases more weight than scattered matches, and supports type and project filters.
+
+```bash
+python -m examples.memory_search
+```
+
+The [search demo](examples/memory_search.py) uses synthetic data and SQLite. Use `memory_search` in MCP or `recall(query, kinds=["task"], tags=["personal"], max_chars=200)` in Python. When planning for a future time, read the returned key with `memory_context` at the intended time.
+
 **Proactive memory, with a review step.** When the host notices a possible preference, it can queue a suggestion with its source. The suggestion stays out of context until the user approves it. If another session changed the target memory in the meantime, acceptance fails safely.
 
 ```bash
@@ -48,7 +58,7 @@ python -m examples.memory_review
 
 The [review demo](examples/memory_review.py) shows approval and a stale suggestion. The host decides when to suggest and asks the user before calling the review tool.
 
-Run `python -m unittest discover -s tests -v` to check [these memory behaviors](tests/test_personal_agent.py) offline, including timezone boundaries, stale writes, profile isolation and feedback.
+Run `python -m unittest discover -s tests -v` to check timezone boundaries, stale writes, profile isolation, search, feedback and local HTTP persistence.
 
 ## Plug it into your personal agent
 
@@ -112,6 +122,6 @@ Use one private profile per trust boundary. Namespaces select data and provide n
 
 The [architecture review](docs/RESEARCH.md) compares ideas from Mem0, Graphiti, Supermemory and Letta with the capabilities implemented here.
 
-If this helps your assistant, star [MindMesh](https://github.com/Mr-dong/MindMesh) to follow development. The most useful [issue](https://github.com/Mr-dong/MindMesh/issues/new) is a short, fictional conversation, what you expected the assistant to remember, and what it actually retrieved. Upcoming work includes better multilingual matching, retention controls and host-specific evaluations.
+If MindMesh helps your assistant resume a task or remember a preference, give the [project a Star](https://github.com/Mr-dong/MindMesh) to follow development. To report a recall issue, share a short fictional conversation and the expected and actual memories in an [issue](https://github.com/Mr-dong/MindMesh/issues/new).
 
 [Apache-2.0](LICENSE) · Inspired by research on iterative improvement, including [RSIAgent](https://github.com/AetherLabsAI/RSIAgent). MindMesh is an independent project.

@@ -16,6 +16,15 @@ def found(item):
     return item
 
 
+def recall_filter(data, name):
+    values = data.get(name, [])
+    if not isinstance(values, list) or len(values) > 20 or any(
+        not isinstance(value, str) or not value.strip() or len(value) > 128 for value in values
+    ):
+        raise ValueError(f"{name} must be a list of up to 20 nonempty strings (128 characters each)")
+    return values
+
+
 def request(store, method, path, data=None):
     url = urlsplit(path)
     if method == "GET":
@@ -66,7 +75,10 @@ def request(store, method, path, data=None):
                 raise ValueError("query must be a string")
             return store.context(ns, agent, data.get("keys", []), query, limit, budget, data.get("at"))
         query = require_text(data, "query")
-        return {"memories": store.recall(ns, agent, query, limit, max_chars=budget)}
+        return {"memories": store.recall(
+            ns, agent, query, limit, max_chars=budget,
+            kinds=recall_filter(data, "kinds"), tags=recall_filter(data, "tags"),
+        )}
 
     if url.path == "/v1/keys":
         prefix, after = data.get("prefix", ""), data.get("after", "")

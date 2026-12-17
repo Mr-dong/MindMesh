@@ -70,9 +70,11 @@ class MindMesh:
             "limit": limit, "max_chars": max_chars, "at": at,
         })
 
-    def recall(self, query, limit=5, *, max_chars=None):
+    def recall(self, query, limit=5, *, max_chars=None, kinds=None, tags=None):
+        """Find active memories by text or labels, with optional type and tag filters."""
         return self._call("/v1/recall", {
             "query": query, "limit": limit, "max_chars": max_chars,
+            "kinds": [] if kinds is None else kinds, "tags": [] if tags is None else tags,
         })["memories"]
 
     def feedback(self, memory_id, outcome, note="", corrected_text=None, *, expected_version=None):

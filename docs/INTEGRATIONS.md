@@ -13,7 +13,7 @@ python -m pip install '.[mcp]'
 python -m examples.mcp_handoff
 ```
 
-The example uses the [official MCP Python SDK](https://py.sdk.modelcontextprotocol.io/run/) over stdio. A first process saves a podcast task. A second process lists the task keys, reads the checkpoint, records feedback, updates the next step and retires the task. Its temporary database is removed on exit.
+The example uses the [official MCP Python SDK](https://py.sdk.modelcontextprotocol.io/run/) over stdio. A first process saves a podcast task. A second process searches for the task, reads the checkpoint, records feedback, updates the next step and retires the task. Its temporary database is removed on exit.
 
 在运行个人助理的那台机器上安装，使用同一个虚拟环境生成配置。示例会启动两个独立的 MCP 服务进程，展示任务交接，退出后清理示例数据库。正式使用时请指定自己的持久化路径。
 
@@ -49,8 +49,9 @@ Add the following to the assistant's instructions. Some clients prefix tool name
 | `memory_suggestions` | The user wants to review suggestions | Lists pending items for this profile, up to the requested limit. |
 | `memory_review` | The user explicitly accepts or dismisses a displayed suggestion | Pass `suggestion_id` and `decision`. A changed target causes a conflict on acceptance. |
 | `memory_keys` | “What was I working on?” | `prefix="task."` returns field names. Pass `next` as `after` to page. |
+| `memory_search` | “Where did I leave the podcast?” | Search by words, keys or tags. Use `kinds=["task"]` and optional project tags. Read any time-sensitive preference again with `memory_context`. |
 | `memory_context` | Immediately before making a suggestion | `keys` are ordered. `query` searches additional unkeyed notes. `at` selects a future instant. Check `missing_keys` and `omitted_keys`. |
-| `memory_save` | A confirmed preference or completed step | `key` identifies a field. Supply `expires_at` only for the temporary layer. Omit `key` for a searchable note. |
+| `memory_save` | A confirmed preference or completed step | `key` identifies a field. Use `tags` for later search. Supply `expires_at` for the temporary layer. Omit `key` for a searchable note. |
 | `memory_feedback` | A known outcome or explicit correction | Send `memory_id`, `expected_version` and `outcome`. For `correction` include `corrected_text`. |
 | `memory_forget` | Explicit request to stop using a memory | Use the current `expected_version` and either a key for both layers or one `memory_id` for a single layer. History remains on disk. |
 
