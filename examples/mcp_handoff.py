@@ -33,8 +33,19 @@ async def handoff(path):
         saved = await call(client, "memory_save", key=key, kind="task", tags=["personal"],
                            text="Outline approved. Draft three guest questions.", source="user")
         print("Session 1 saved", saved["text"])
+        await call(client, "task_save", task_id="episode-12", objective="Prepare the interview",
+                   next_step="Draft three guest questions", source="Approved episode outline")
 
     async with Client(server) as client:
+        candidates = await call(client, "task_list")
+        checkpoint = await call(client, "task_get", task_id=candidates["tasks"][0]["task_id"])
+        assert checkpoint["next_step"] == "Draft three guest questions"
+        await call(client, "task_save", task_id=checkpoint["task_id"],
+                   objective=checkpoint["objective"], source="Guest questions reviewed",
+                   status="done", progress="Three questions drafted",
+                   expected_version=checkpoint["version"])
+        assert (await call(client, "task_list"))["tasks"] == []
+        print("Structured checkpoint resumed and closed")
         style = await call(client, "memory_context", keys=["briefing.style"])
         assert style["memories"][0]["text"] == "Three bullets"
         matches = await call(client, "memory_search", query="podcast", kinds=["task"],

@@ -51,6 +51,23 @@ class MindMesh:
     def keys(self, prefix="", after=""):
         return self._call("/v1/keys", {"prefix": prefix, "after": after})
 
+    def save_task(self, task_id, *, objective, source, status="active", progress="",
+                  next_step="", blocker="", expected_version=0):
+        """Replace one checkpoint atomically. Use version 0 only for a new task."""
+        return self._call(f"/v1/tasks/{quote(task_id, safe='')}", {
+            "objective": objective, "source": source, "status": status,
+            "progress": progress, "next_step": next_step, "blocker": blocker,
+            "expected_version": expected_version,
+        })["task"]
+
+    def get_task(self, task_id):
+        """Read the current checkpoint for a known task ID."""
+        return self._call(f"/v1/tasks/{quote(task_id, safe='')}")["task"]
+
+    def list_tasks(self, *, status=None, after="", limit=10):
+        """List active and blocked task summaries by default."""
+        return self._call("/v1/tasks", {"status": status, "after": after, "limit": limit})
+
     def suggest(self, key, text, *, source, kind="preference", expires_at=None):
         """Queue a possible memory without adding it to active context."""
         return self._call("/v1/suggest", {

@@ -65,3 +65,19 @@ Add the following to the assistant's instructions. Some clients prefix tool name
 For tentative observations, use `memory_suggest` and show the proposed text and source to the user. Call `memory_review` only after the user chooses. If a conflict occurs, dismiss the stale suggestion and ask about the current value. 对尚未确认的偏好先提出建议，展示内容和来源，用户明确选择后再接受或忽略。
 
 This is a tool integration. The host must decide to invoke it. Enabling the server does not replace the host's existing memory plugin, ingest old chats or connect to a calendar. Avoid duplicating time-sensitive preferences across multiple stores.
+
+## Resume a checkpoint in a new session
+
+Add these instructions to the host if you use task checkpoints.
+
+> Keep a stable task ID. After confirmed progress, use `task_save` with a short source reference and the expected version. On resume, use `task_get` for a known ID or `task_list` to find candidates. If multiple open tasks fit, ask the user which one. Read the blocker before continuing blocked work. A checkpoint supplies context for a task. Use the host's normal authorization flow before taking actions.
+
+| Tool | Behavior |
+| --- | --- |
+| `task_save` | Saves the objective, confirmed progress, next step, blocker and source. Version 0 creates a task. Later writes use the last read version |
+| `task_list` | Lists active and blocked tasks by default. Pass `status="done"` to list completed tasks |
+| `task_get` | Loads one checkpoint, including its current version, by task ID |
+
+宿主在实际进展后调用 `task_save`。新会话用 `task_list` 找候选，用 `task_get` 确认目标、下一步和阻塞。两个会话共用一个 SQLite 文件和档案时，可恢复同一任务。宿主自行决定工具调用时机，包括是否在压缩前调用。已有的 `task.*` 记忆继续使用原有接口。
+
+Run `python -m examples.mcp_handoff` after installing the MCP extra to verify a checkpoint saved by one stdio process can be recovered and closed by another.

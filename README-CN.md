@@ -8,6 +8,20 @@ MindMesh 是面向个人 AI Agent 的自托管长期记忆层。大模型助理�
 
 做上下文工程（Context Engineering）时，可以按键读取已确认的条件，按正文或标签查找相关经验，再按预算把需要的记忆交给模型。助理也可以提出记忆建议，交给用户确认。
 
+## 对话压缩或重启后，接着做正确的任务
+
+长对话被压缩或助理重启后，它需要知道**当前做的是哪件事、卡在哪里、接下来做什么**。OpenClaw 社区有议题要求验证压缩和重启后能否找回记忆及其来源。Hermes Agent 的公开问题中也有人报告，压缩后恢复了旧的已完成任务。[OpenClaw 议题](https://github.com/openclaw/openclaw/issues/208542) · [Hermes Agent 议题](https://github.com/NousResearch/hermes-agent/issues/161347)
+
+MindMesh 把任务目标、进度、下一步、阻塞和来源保存为本地检查点。新会话先列出进行中和阻塞的任务，再按任务 ID 恢复。已完成任务默认隐藏，旧会话携带过期版本号写入时会收到冲突提示。
+
+在仓库根目录用 Python 3.10 或更高版本运行示例。
+
+```bash
+python -m examples.task_checkpoint
+```
+
+示例会跳过已经发布的播客，恢复新一期的采访准备，并保留「等待嘉宾确认」这个阻塞。支持 [MCP 接入](docs/INTEGRATIONS.md#resume-a-checkpoint-in-a-new-session)、Python 和 [HTTP API](docs/DESIGN.md#structured-task-checkpoints)。宿主决定何时保存和恢复，示例使用无历史记录的新会话来演示恢复。
+
 ## 一条命令启动本地服务
 
 安装 Docker 和 Docker Compose 后，克隆项目并启动。

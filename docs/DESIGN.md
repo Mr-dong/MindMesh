@@ -24,6 +24,9 @@ Every POST accepts a JSON object including `namespace` and `agent_id`. Pass both
 | `POST /v1/review` | `id` and `decision` (`accept` or `dismiss`). Acceptance checks the captured target version atomically |
 | `POST /v1/context` | Up to 20 ordered `keys` and/or `query`. Optional `at`, `limit` and `max_chars`. Returns memories, used_chars, missing_keys and omitted_keys |
 | `POST /v1/recall` | `query` over effective text, keys and tags. Optional `limit`, `max_chars`, `kinds` and `tags`. Returns `memories` |
+| `POST /v1/tasks` | List checkpoint summaries. Optional `status`, `after` and `limit`. Returns `tasks` and `next` |
+| `GET /v1/tasks/{task_id}` | Read one task checkpoint in the requested profile |
+| `POST /v1/tasks/{task_id}` | Replace a checkpoint with the expected version. See field requirements below |
 | `POST /v1/feedback` | `memory_id`, `outcome`, optional `note` and `expected_version`. Corrections require `corrected_text` |
 | `GET /v1/memories/{id}` | Current record with a `revisions` array in write order |
 | `POST /v1/memories/{id}/promote` | Requires more helpful than unhelpful votes. Optional `expected_version` and `note` |
@@ -39,6 +42,22 @@ curl -s http://127.0.0.1:8765/v1/context \
   -H 'Content-Type: application/json' \
   -d '{"namespace":"demo","agent_id":"personal","keys":["briefing.style","task.podcast.next"],"max_chars":300}'
 ```
+
+## Structured task checkpoints
+
+Task checkpoints persist independently of free-text memory and are read by a stable `task_id`. IDs contain 1–96 lowercase ASCII letters, digits, dots, underscores or hyphens, starting with a letter or digit. A task belongs to one `(namespace, agent_id)` profile. Each write replaces the checkpoint in full and returns `{"task": ...}` with the new version and updated timestamp.
+
+| Field | Use |
+| --- | --- |
+| `objective`, `source` | Required. Up to 240 characters each. Give a goal and a short traceable reference or description |
+| `progress` | Up to 1,200 characters of confirmed progress |
+| `status` | `active`, `blocked` or `done` |
+| `next_step`, `blocker` | Up to 400 characters each. An active task needs a next step. A blocked task needs a blocker. Clear both when done |
+| `expected_version` | Required. Use 0 for creation and the last read version for replacement. An obsolete version produces HTTP 409 or a local `VersionConflict` |
+
+List results contain IDs, objectives, statuses, versions and update times. The default view contains active and blocked tasks. Pass `status="done"` to list completed tasks. Results are ordered by ID. The limit defaults to 10 and accepts 1–20. Pass the returned `next` as `after` to continue. Use exact task lookup for progress and blockers.
+
+Opening a database from an earlier version creates the checkpoint table on startup. Existing memories, including older `task.*` keys, keep their existing behavior. Checkpoint lookups return the current snapshot. The SQLite backup includes the table. The existing JSON memory export and search operate on the memory table.
 
 ## Resolving preferences and deadlines
 

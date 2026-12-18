@@ -8,6 +8,20 @@ MindMesh is a self-hosted long-term memory layer for personal AI agents. It give
 
 For context engineering, read confirmed constraints by key, find relevant past work by text or label, and pass only the memory that fits your context budget. The assistant can propose new memories for user review.
 
+## Resume after context compaction or restart
+
+When a long conversation gets compressed or a new session starts, the assistant needs to know **which task is current, what is blocked, and what to do next**. OpenClaw has a public request to verify memory and evidence across compaction and restart. A Hermes Agent report describes compaction bringing back an older, completed task during delegation. [OpenClaw issue](https://github.com/openclaw/openclaw/issues/208542) · [Hermes Agent issue](https://github.com/NousResearch/hermes-agent/issues/161347)
+
+MindMesh gives the host a structured task checkpoint in SQLite. Save the objective, progress, next action, blocker and source after a meaningful change. A fresh session lists active and blocked tasks, then loads the checkpoint by ID. Completed tasks stay out of the default list. A version check protects changes made in other sessions.
+
+From the repository root, run the demo with Python 3.10+.
+
+```bash
+python -m examples.task_checkpoint
+```
+
+The demo keeps a published podcast episode out of the resume list and shows why the next episode is blocked. The same flow is available over [MCP](docs/INTEGRATIONS.md#resume-a-checkpoint-in-a-new-session) and [HTTP](docs/DESIGN.md#structured-task-checkpoints). The host chooses when to save and resume. The example simulates a fresh session without chat history.
+
 ## Start the local service with Docker
 
 With Docker and Docker Compose installed, clone the repository and run:

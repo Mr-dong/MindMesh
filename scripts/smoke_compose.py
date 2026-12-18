@@ -27,9 +27,14 @@ for attempt in range(20):
 if sys.argv[1] == "write":
     call("/v1/memories", {"key": "briefing.style", "text": "Three bullets",
                           "type": "preference", "expected_version": 0})
+    call("/v1/tasks/episode-12", {"objective": "Prepare the next interview",
+                                 "status": "active", "next_step": "Draft the questions",
+                                 "source": "Deployment test", "expected_version": 0})
 elif sys.argv[1] == "read":
     value = call("/v1/context", {"keys": ["briefing.style"]})
     assert value["memories"][0]["text"] == "Three bullets"
+    task = call("/v1/tasks/episode-12?namespace=deployment-smoke&agent_id=ci")["task"]
+    assert task["next_step"] == "Draft the questions"
 else:
     raise SystemExit("Pass write or read")
 print("MindMesh deployment check passed:", sys.argv[1])

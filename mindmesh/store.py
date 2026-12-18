@@ -95,6 +95,15 @@ class Store:
                     status TEXT NOT NULL, created_at REAL NOT NULL, reviewed_at REAL,
                     memory_id TEXT, UNIQUE(namespace, agent_id, fingerprint))
             """)
+            db.execute("""
+                CREATE TABLE IF NOT EXISTS task_checkpoints(
+                    namespace TEXT NOT NULL, agent_id TEXT NOT NULL, task_id TEXT NOT NULL,
+                    status TEXT NOT NULL CHECK(status IN ('active', 'blocked', 'done')),
+                    objective TEXT NOT NULL, progress TEXT NOT NULL, next_step TEXT NOT NULL,
+                    blocker TEXT NOT NULL, source TEXT NOT NULL,
+                    version INTEGER NOT NULL, updated_at REAL NOT NULL,
+                    PRIMARY KEY(namespace, agent_id, task_id))
+            """)
 
     @contextmanager
     def db(self, write=False):
@@ -115,6 +124,53 @@ class Store:
         item = dict(row)
         item["tags"] = json.loads(item["tags"])
         return item
+
+    def save_task(self, namespace, agent_id, task_id, checkpoint, expected_version):
+        scope = (namespace, agent_id, task_id)
+        with self.db(write=True) as db:
+            current = db.execute("""
+                SELECT version FROM task_checkpoints WHERE namespace=? AND agent_id=? AND task_id=?
+            """, scope).fetchone()
+            check_version(current, expected_version)
+            updated = dict(checkpoint, task_id=task_id, version=expected_version + 1,
+                           updated_at=self.clock())
+            db.execute("""
+                INSERT INTO task_checkpoints(
+                    namespace, agent_id, task_id, status, objective, progress,
+                    next_step, blocker, source, version, updated_at)
+                VALUES (:namespace, :agent_id, :task_id, :status, :objective, :progress,
+                        :next_step, :blocker, :source, :version, :updated_at)
+                ON CONFLICT(namespace, agent_id, task_id) DO UPDATE SET
+                    status=excluded.status, objective=excluded.objective, progress=excluded.progress,
+                    next_step=excluded.next_step, blocker=excluded.blocker, source=excluded.source,
+                    version=excluded.version, updated_at=excluded.updated_at
+            """, dict(updated, namespace=namespace, agent_id=agent_id))
+            return updated
+
+    def get_task(self, namespace, agent_id, task_id):
+        with self.db() as db:
+            row = db.execute("""
+                SELECT task_id, status, objective, progress, next_step, blocker,
+                       source, version, updated_at
+                FROM task_checkpoints WHERE namespace=? AND agent_id=? AND task_id=?
+            """, (namespace, agent_id, task_id)).fetchone()
+            return dict(row) if row else None
+
+    def list_tasks(self, namespace, agent_id, status, after, limit):
+        with self.db() as db:
+            if status is None:
+                status_filter = "status IN ('active', 'blocked')"
+                status_args = ()
+            else:
+                status_filter = "status=?"
+                status_args = (status,)
+            rows = db.execute(f"""
+                SELECT task_id, objective, status, version, updated_at FROM task_checkpoints
+                WHERE namespace=? AND agent_id=? AND task_id>? AND {status_filter}
+                ORDER BY task_id LIMIT ?
+            """, (namespace, agent_id, after, *status_args, limit + 1)).fetchall()
+            return {"tasks": [dict(row) for row in rows[:limit]],
+                    "next": rows[limit - 1]["task_id"] if len(rows) > limit else None}
 
     def _by_id(self, db, ident, namespace, agent_id):
         return self._dict(db.execute(

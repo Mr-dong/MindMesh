@@ -1,6 +1,11 @@
 """One request contract for embedded, HTTP and MCP integrations."""
 
+import re
 from urllib.parse import parse_qs, unquote, urlsplit
+
+
+TASK_STATUSES = ("active", "blocked", "done")
+TASK_ID = re.compile(r"[a-z0-9][a-z0-9._-]{0,95}")
 
 
 def require_text(data, name):
@@ -25,6 +30,58 @@ def recall_filter(data, name):
     return values
 
 
+def validate_task_id(value):
+    if not isinstance(value, str) or not TASK_ID.fullmatch(value):
+        raise ValueError("task_id must start with a lowercase letter or digit and contain "
+                         "up to 96 lowercase letters, digits, dots, underscores or hyphens")
+    return value
+
+
+def task_request(store, method, parts, data, namespace, agent_id):
+    if len(parts) == 2 and method == "POST":
+        status, after, limit = data.get("status"), data.get("after", ""), data.get("limit", 10)
+        if status is not None and status not in TASK_STATUSES:
+            raise ValueError("status must be active, blocked or done")
+        if after != "":
+            validate_task_id(after)
+        if type(limit) is not int or not 1 <= limit <= 20:
+            raise ValueError("limit must be an integer between 1 and 20")
+        return store.list_tasks(namespace, agent_id, status, after, limit)
+    if len(parts) != 3 or method not in ("GET", "POST"):
+        raise LookupError("route not found")
+    task_id = validate_task_id(unquote(parts[2]))
+    if method == "GET":
+        task = store.get_task(namespace, agent_id, task_id)
+        if task is None:
+            raise LookupError("task checkpoint not found")
+        return {"task": task}
+
+    status = data.get("status")
+    if status not in TASK_STATUSES:
+        raise ValueError("status must be active, blocked or done")
+    version = data.get("expected_version")
+    if type(version) is not int or version < 0:
+        raise ValueError("expected_version must be a non-negative integer")
+    checkpoint = {"status": status}
+    for field, max_chars in (("objective", 240), ("progress", 1200), ("next_step", 400),
+                             ("blocker", 400), ("source", 240)):
+        value = data.get(field, "")
+        if not isinstance(value, str) or len(value) > max_chars:
+            raise ValueError(f"{field} must be text of at most {max_chars} characters")
+        checkpoint[field] = value.strip()
+    if not checkpoint["objective"] or not checkpoint["source"]:
+        raise ValueError("objective and source are required")
+    if status == "active" and not checkpoint["next_step"]:
+        raise ValueError("active tasks require a next_step")
+    if status == "blocked" and not checkpoint["blocker"]:
+        raise ValueError("blocked tasks require a blocker")
+    if status != "blocked" and checkpoint["blocker"]:
+        raise ValueError("only blocked tasks can have a blocker")
+    if status == "done" and checkpoint["next_step"]:
+        raise ValueError("clear next_step when closing a task")
+    return {"task": store.save_task(namespace, agent_id, task_id, checkpoint, version)}
+
+
 def request(store, method, path, data=None):
     url = urlsplit(path)
     if method == "GET":
@@ -43,6 +100,8 @@ def request(store, method, path, data=None):
 
     agent = require_text(data, "agent_id")
     parts = url.path.strip("/").split("/")
+    if parts[:2] == ["v1", "tasks"]:
+        return task_request(store, method, parts, data, ns, agent)
     if method == "GET" and len(parts) == 3 and parts[:2] == ["v1", "memories"]:
         return found(store.get(unquote(parts[2]), ns, agent))
     if method != "POST":

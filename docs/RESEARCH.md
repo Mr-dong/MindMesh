@@ -10,3 +10,14 @@ Repository star counts are a snapshot from 2026-12-16 and change over time. The 
 | [Letta](https://github.com/letta-ai/letta) | 25,744 | Stateful agents and inspectable memory | Agent-scoped memory, feedback, reviewable suggestions and revisions. |
 
 This review informed product and architecture choices. It does not copy implementation code. MindMesh remains a small SQLite-based service and does not claim equivalent scale, retrieval quality or feature parity.
+
+## Task continuity across compaction
+
+On December 18, 2026, GitHub listed approximately 396k stars for OpenClaw and 274k for Hermes Agent. Both had public discussions relevant to restoring work after context changes.
+
+| Community report | Implication for an external memory layer |
+| --- | --- |
+| [OpenClaw #208542](https://github.com/openclaw/openclaw/issues/208542) requests a reproducible check of memory, evidence and conversation access after actual compaction and restart. | Keep a short source reference in the persisted checkpoint and verify it remains readable by a new process. |
+| [Hermes Agent #161347](https://github.com/NousResearch/hermes-agent/issues/161347) reports that compaction during delegation can reactivate a completed task. | Look up a specific task by ID and exclude completed work from the default resume list. Preserve the latest blocker with a version check. |
+
+MindMesh implements this at the external storage and tools layer. The host can call the tools around progress and session handoff. The project tests recovery across processes and service restart. Host compaction internals and transcript lineage stay in their respective projects.
