@@ -7,6 +7,8 @@ from tempfile import TemporaryDirectory
 
 from mcp import Client, StdioServerParameters
 
+from mindmesh import MindMesh
+
 
 async def call(client, name, **args):
     result = await client.call_tool(name, args)
@@ -21,13 +23,16 @@ async def handoff(path):
         args=["-m", "mindmesh", "mcp", "--db", str(path), "--namespace", "demo"],
     )
     key = "task.podcast.next"
+    host = MindMesh.local(path, namespace="demo", agent_id="personal")
+    observation = host.observe("briefing.style", "Three bullets", source="Personal chat",
+                               origin="human", session_id="chat-7", turn_id="turn-2")
+    suggestion = observation["suggestion"]
     async with Client(server) as client:
         tools = await client.list_tools()
         print("Available tools", [tool.name for tool in tools.tools])
-        suggestion = await call(client, "memory_suggest", key="briefing.style",
-                                text="Three bullets", source="User requested shorter briefings")
         pending = await call(client, "memory_suggestions")
         assert pending["suggestions"][0]["id"] == suggestion["id"]
+        assert pending["suggestions"][0]["provenance"]["turn_id"] == "turn-2"
         # Simulate an explicit user approval in this synthetic demo.
         await call(client, "memory_review", suggestion_id=suggestion["id"], decision="accept")
         saved = await call(client, "memory_save", key=key, kind="task", tags=["personal"],
@@ -48,6 +53,7 @@ async def handoff(path):
         print("Structured checkpoint resumed and closed")
         style = await call(client, "memory_context", keys=["briefing.style"])
         assert style["memories"][0]["text"] == "Three bullets"
+        print("Human observation reviewed over MCP and recalled in a new process")
         matches = await call(client, "memory_search", query="podcast", kinds=["task"],
                              tags=["personal"], max_chars=300)
         found = matches["memories"][0]

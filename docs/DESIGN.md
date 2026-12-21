@@ -20,6 +20,7 @@ Every POST accepts a JSON object including `namespace` and `agent_id`. Pass both
 | `POST /v1/memories` | `text` plus optional `type`, `key`, `expires_at`, `source`, `confidence`, `tags` and `expected_version` |
 | `POST /v1/keys` | Optional `prefix` and `after`. Up to 50 effective names plus a `next` cursor |
 | `POST /v1/suggest` | `key`, `text`, `source`, optional `kind` and `expires_at`. Queue a suggestion without changing active memory |
+| `POST /v1/observe` | Capture a host-labeled human observation for review. Returns `status` with either `suggestion` or an ignore reason |
 | `POST /v1/suggestions` | Optional `limit` (1–100). List pending suggestions for the profile |
 | `POST /v1/review` | `id` and `decision` (`accept` or `dismiss`). Acceptance checks the captured target version atomically |
 | `POST /v1/context` | Up to 20 ordered `keys` and/or `query`. Optional `at`, `limit` and `max_chars`. Returns memories, used_chars, missing_keys and omitted_keys |
@@ -85,6 +86,12 @@ Pass `kinds` to match any of the given stored types. Pass `tags` to require ever
 ## Suggested memories
 
 Use `memory.suggest(key, text, source="...")` for an uncertain observation. Display the pending items from `memory.suggestions()` and call `memory.review(id, "accept")` or `"dismiss"` after the user's decision. Suggestions are scoped to the same profile and excluded from context until accepted. Repeating an identical suggestion returns its existing state, including a dismissal. Acceptance uses the target layer's version at suggestion time. If it changed, the operation leaves the suggestion pending and raises a conflict. An expired temporary suggestion must be dismissed. The queue stores source and text in plaintext. The host is responsible for obtaining consent and avoiding sensitive data.
+
+### Observation provenance
+
+`observe` accepts `origin`, `session_id`, `turn_id`, and the same memory fields as `suggest`. The exact origin `human` is eligible for review and requires both IDs. Use opaque references up to 128 characters without whitespace or control characters. Any other origin, including absence, receives `{"status":"ignored","reason":"non_human_origin"}` before any suggestion is written. For a human observation, `status` mirrors the suggestion's state. Resubmitting the same session, turn, key and layer returns the first stored proposal, even if extraction wording changes.
+
+Approval stores `provenance` with the current memory. Python and HTTP reads can inspect it. Corrections preserve previous provenance in the revision history and clear it from the corrected version. Existing databases acquire a nullable column on open, and existing memories read as before. The source IDs are stored with data and backups. Use non-sensitive IDs from the host, where the event origin is established. Explicit memory writes and manual suggestions keep their existing behavior.
 
 ## Feedback and recovery
 

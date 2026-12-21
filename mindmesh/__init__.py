@@ -74,6 +74,14 @@ class MindMesh:
             "key": key, "text": text, "source": source, "kind": kind, "expires_at": expires_at,
         })["suggestion"]
 
+    def observe(self, key, text, *, source, origin=None, session_id=None, turn_id=None,
+                kind="preference", expires_at=None):
+        """Stage an observation from host-classified human input for user review."""
+        return self._call("/v1/observe", {
+            "key": key, "text": text, "source": source, "origin": origin,
+            "session_id": session_id, "turn_id": turn_id, "kind": kind, "expires_at": expires_at,
+        })
+
     def suggestions(self, limit=20):
         return self._call("/v1/suggestions", {"limit": limit})["suggestions"]
 

@@ -1,7 +1,7 @@
 """SQLite persistence, scoped retrieval and revision history."""
 
-import json
 import hashlib
+import json
 import sqlite3
 import time
 import uuid
@@ -66,7 +66,8 @@ class Store:
                     tags TEXT NOT NULL, status TEXT NOT NULL, created_at REAL NOT NULL,
                     updated_at REAL NOT NULL, uses INTEGER NOT NULL DEFAULT 0,
                     helpful INTEGER NOT NULL DEFAULT 0, unhelpful INTEGER NOT NULL DEFAULT 0,
-                    key TEXT, expires_at REAL, version INTEGER NOT NULL DEFAULT 1)
+                    key TEXT, expires_at REAL, version INTEGER NOT NULL DEFAULT 1,
+                    provenance TEXT)
             """)
             # Older databases hold ordinary text memories. Leave them unkeyed.
             columns = {col["name"] for col in db.execute("PRAGMA table_info(memories)")}
@@ -76,6 +77,8 @@ class Store:
                 db.execute("ALTER TABLE memories ADD COLUMN expires_at REAL")
             if "version" not in columns:
                 db.execute("ALTER TABLE memories ADD COLUMN version INTEGER NOT NULL DEFAULT 1")
+            if "provenance" not in columns:
+                db.execute("ALTER TABLE memories ADD COLUMN provenance TEXT")
             db.execute("""CREATE INDEX IF NOT EXISTS memories_scope
                           ON memories(namespace, agent_id, status)""")
             db.execute("""CREATE UNIQUE INDEX IF NOT EXISTS active_memory_key
@@ -123,6 +126,9 @@ class Store:
             return None
         item = dict(row)
         item["tags"] = json.loads(item["tags"])
+        provenance = item.pop("provenance")
+        if provenance is not None:
+            item["provenance"] = json.loads(provenance)
         return item
 
     def save_task(self, namespace, agent_id, task_id, checkpoint, expected_version):
@@ -189,20 +195,22 @@ class Store:
         # An unhelpful vote must not make an old note look newly observed.
         if action != "feedback":
             item["updated_at"] = now
-        params = {**item, "tags": json.dumps(item["tags"], ensure_ascii=False)}
+        provenance = item.get("provenance")
+        params = {**item, "tags": json.dumps(item["tags"], ensure_ascii=False),
+                  "provenance": json.dumps(provenance, ensure_ascii=False) if provenance else None}
         db.execute("""
             INSERT INTO memories(id, namespace, agent_id, type, text, source, confidence,
                                  tags, status, created_at, updated_at, uses, helpful,
-                                 unhelpful, key, expires_at, version)
+                                 unhelpful, key, expires_at, version, provenance)
             VALUES(:id, :namespace, :agent_id, :type, :text, :source, :confidence,
                    :tags, :status, :created_at, :updated_at, :uses, :helpful,
-                   :unhelpful, :key, :expires_at, :version)
+                   :unhelpful, :key, :expires_at, :version, :provenance)
             ON CONFLICT(id) DO UPDATE SET
                 type=excluded.type, text=excluded.text, source=excluded.source,
                 confidence=excluded.confidence, tags=excluded.tags, status=excluded.status,
                 updated_at=excluded.updated_at, uses=excluded.uses, helpful=excluded.helpful,
                 unhelpful=excluded.unhelpful, version=excluded.version,
-                expires_at=excluded.expires_at
+                expires_at=excluded.expires_at, provenance=excluded.provenance
         """, params)
         self._snapshot(db, item, action, note, now)
         return public_item(item)
@@ -221,10 +229,11 @@ class Store:
         version = item["version"] + 1
         if item["key"] is not None:
             version = self._next_version(db, item["namespace"], item["agent_id"], item["key"])
+        item.pop("provenance", None)
         item.update(text=text, source=source, confidence=confidence, status="candidate",
                     version=version, helpful=0, unhelpful=0, uses=0)
 
-    def remember(self, data, *, connection=None):
+    def remember(self, data, *, connection=None, provenance=None):
         scope = (data["namespace"], data["agent_id"])
         text = data["text"].strip()
         key = data.get("key")
@@ -260,7 +269,9 @@ class Store:
                             status="candidate", created_at=now, uses=0, helpful=0, unhelpful=0)
                 action = "created"
             elif item["text"] == text and item["expires_at"] == expires_at:
-                item.update(source=source, confidence=max(item["confidence"], confidence),
+                if provenance or "provenance" not in item:
+                    item["source"] = source
+                item.update(confidence=max(item["confidence"], confidence),
                             tags=sorted(set(item["tags"]).union(tags)))
                 action = "reinforced"
             else:
@@ -268,10 +279,12 @@ class Store:
                 item.update(tags=tags, type=data.get("type", item["type"]))
                 action = "correction"
             item["expires_at"] = expires_at
+            if provenance:
+                item["provenance"] = provenance
             return self._save(db, item, action, source, now)
 
     def suggest(self, namespace, agent_id, *, key, text, source, kind="preference",
-                expires_at=None):
+                expires_at=None, provenance=None):
         """Queue an explicit observation for review. It never enters recall directly."""
         validate_key(key)
         if not isinstance(text, str) or not text.strip() or len(text) > 4000:
@@ -282,17 +295,25 @@ class Store:
             raise ValueError("unsupported memory kind")
         with self.db(write=True) as db:
             now = self.clock()
-            future_timestamp(expires_at, now)
             payload = dict(key=key, text=text.strip(), source=source, type=kind,
                            expires_at=expires_at)
-            # Repeated observations must not reopen a dismissed suggestion.
+            if provenance:
+                payload["provenance"] = provenance
+                # Replaying a captured turn cannot stage a second edit to the same layer.
+                identity = ["observation", key, expires_at is not None,
+                            provenance["session_id"], provenance["turn_id"]]
+            else:
+                identity = [key, text.strip(), expires_at]
+                future_timestamp(expires_at, now)
             fingerprint = hashlib.sha256(json.dumps(
-                [key, text.strip(), expires_at], ensure_ascii=False
+                identity, ensure_ascii=False
             ).encode()).hexdigest()
             existing = db.execute("""SELECT * FROM suggestions WHERE namespace=?
                 AND agent_id=? AND fingerprint=?""", (namespace, agent_id, fingerprint)).fetchone()
             if existing:
                 return self._suggestion(existing)
+            if provenance:
+                future_timestamp(expires_at, now)
             target = db.execute("""SELECT version, expires_at FROM memories
                 WHERE namespace=? AND agent_id=? AND key=? AND status!='forgotten'
                 AND (expires_at IS NOT NULL)=?""",
@@ -337,7 +358,7 @@ class Store:
             if decision == "accept":
                 payload = json.loads(row["payload"])
                 item = self.remember(dict(payload, namespace=namespace, agent_id=agent_id),
-                                     connection=db)
+                                     connection=db, provenance=payload.get("provenance"))
                 memory_id = item["id"]
             db.execute("UPDATE suggestions SET status=?, reviewed_at=?, memory_id=? WHERE id=?",
                        ("accepted" if decision == "accept" else "dismissed", now, memory_id, ident))

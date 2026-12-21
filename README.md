@@ -8,6 +8,18 @@ MindMesh is a self-hosted long-term memory layer for personal AI agents. It give
 
 For context engineering, read confirmed constraints by key, find relevant past work by text or label, and pass only the memory that fits your context budget. The assistant can propose new memories for user review.
 
+## Keep automated turns out of personal memory
+
+A scheduled briefing or compaction summary can arrive labeled as a user message. Hermes Agent has an open issue asking for an explicit turn origin so external memory providers can distinguish those events from human input. OpenClaw documents its own provenance and ingestion controls. [Hermes Agent issue](https://github.com/NousResearch/hermes-agent/issues/163929) · [OpenClaw provenance](https://docs.openclaw.ai/concepts/memory-provenance)
+
+MindMesh gives host adapters a common observation endpoint. When the host marks an observation as human input and supplies session and turn IDs, MindMesh queues a short suggestion for review. Scheduled, injected and unknown inputs are skipped. Replaying the same turn can't create a second proposal for the same key and layer. Approval makes the memory available with a source reference.
+
+```bash
+python -m examples.provenance_intake
+```
+
+Call `observe` from the host SDK or use `POST /v1/observe`, then review through the existing MCP tools. Map the origin from runtime event metadata. [Host integration guide](docs/INTEGRATIONS.md#capture-human-observations-from-the-host)
+
 ## Resume after context compaction or restart
 
 When a long conversation gets compressed or a new session starts, the assistant needs to know **which task is current, what is blocked, and what to do next**. OpenClaw has a public request to verify memory and evidence across compaction and restart. A Hermes Agent report describes compaction bringing back an older, completed task during delegation. [OpenClaw issue](https://github.com/openclaw/openclaw/issues/208542) · [Hermes Agent issue](https://github.com/NousResearch/hermes-agent/issues/161347)

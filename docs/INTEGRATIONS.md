@@ -81,3 +81,19 @@ Add these instructions to the host if you use task checkpoints.
 宿主在实际进展后调用 `task_save`。新会话用 `task_list` 找候选，用 `task_get` 确认目标、下一步和阻塞。两个会话共用一个 SQLite 文件和档案时，可恢复同一任务。宿主自行决定工具调用时机，包括是否在压缩前调用。已有的 `task.*` 记忆继续使用原有接口。
 
 Run `python -m examples.mcp_handoff` after installing the MCP extra to verify a checkpoint saved by one stdio process can be recovered and closed by another.
+
+## Capture human observations from the host
+
+If you are building an agent, hook or memory adapter, use `observe` for an extracted preference from an incoming event. Map `origin="human"` only when the host identified a human turn and the extracted preference comes from that turn. Pass the original session and turn IDs regardless of how many times the host retries. For missing or weak source metadata, leave the origin unset. In particular, a chat message's `user` role by itself is insufficient for this mapping.
+
+```python
+result = memory.observe(
+    "briefing.style", "Summarize my day in three bullets",
+    source="Personal chat", origin=event_origin,
+    session_id=event_session_id, turn_id=event_turn_id,
+)
+```
+
+The host sets `event_origin` and the references from its runtime event envelope. Use `POST /v1/observe` for HTTP with the usual namespace and agent ID. Pending observations use the same `memory_suggestions` and `memory_review` MCP flow. The MCP server exposes review tools, while observation intake belongs in host code so origin comes from the event metadata. Share a profile only between clients intended to have the same view of its memory.
+
+适配器应根据宿主事件记录传入来源，只有确认为真人输入时才提交 `origin="human"`。保持同一事件的 ID 不变，重试会得到原建议。用 MCP 展示和审核待确认条目。安装 MCP 配置后，自动采集仍需要宿主或适配器显式调用观察入口。

@@ -65,7 +65,7 @@ def run(path, namespace, agent_id):
 
     @server.tool()
     def memory_suggestions(limit: int = 20) -> dict[str, Any]:
-        """List pending suggestions for the user to review."""
+        """List pending suggestions for user review, with source metadata when available."""
         return {"suggestions": memory.suggestions(limit)}
 
     @server.tool()

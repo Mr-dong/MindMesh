@@ -42,6 +42,14 @@ class DeploymentTests(unittest.TestCase):
             server, thread = start()
             try:
                 self.assertEqual(call(server, "/health")["storage"], "ok")
+                ignored = call(server, "/v1/observe", {"origin": "cron"})
+                self.assertEqual(ignored["status"], "ignored")
+                proposal = call(server, "/v1/observe", {
+                    "key": "briefing.length", "text": "Three bullets", "source": "Personal chat",
+                    "origin": "human", "session_id": "chat-9", "turn_id": "turn-2",
+                })
+                self.assertEqual(proposal["status"], "pending")
+                call(server, "/v1/review", {"id": proposal["suggestion"]["id"], "decision": "accept"})
                 call(server, "/v1/memories", {"key": "style", "text": "brief",
                                              "expected_version": 0})
                 with self.assertRaises(HTTPError) as conflict:
@@ -60,6 +68,8 @@ class DeploymentTests(unittest.TestCase):
                                  ["memories"][0]["text"], "brief")
                 matches = call(server, "/v1/recall", {"query": "style", "kinds": ["fact"]})
                 self.assertEqual([item["text"] for item in matches["memories"]], ["brief"])
+                observed = call(server, "/v1/context", {"keys": ["briefing.length"]})["memories"][0]
+                self.assertEqual(observed["provenance"]["turn_id"], "turn-2")
                 self.assertEqual(Store(backup).context("test", "personal", ["style"])
                                  ["memories"][0]["text"], "brief")
             finally:

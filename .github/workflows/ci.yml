@@ -18,6 +18,7 @@ jobs:
       - run: python -m examples.memory_review
       - run: python -m examples.memory_search
       - run: python -m examples.task_checkpoint
+      - run: python -m examples.provenance_intake
       - if: matrix.python-version == '3.12'
         run: python -m pip install '.[mcp]'
       - if: matrix.python-version == '3.12'

@@ -8,6 +8,18 @@ MindMesh 是面向个人 AI Agent 的自托管长期记忆层。大模型助理�
 
 做上下文工程（Context Engineering）时，可以按键读取已确认的条件，按正文或标签查找相关经验，再按预算把需要的记忆交给模型。助理也可以提出记忆建议，交给用户确认。
 
+## 避免把自动任务误记成个人偏好
+
+定时任务、系统通知和压缩摘要可能以 `user` 角色进入对话。Hermes Agent 的一个开放议题请求向外部记忆插件传递明确的轮次来源。OpenClaw 则已有自己的来源追踪和写入控制。[Hermes Agent 议题](https://github.com/NousResearch/hermes-agent/issues/163929) · [OpenClaw 来源追踪文档](https://docs.openclaw.ai/concepts/memory-provenance)
+
+MindMesh 提供统一的观察入口。宿主根据运行时事件确认是真人输入，并提供会话 ID 和轮次 ID 后，才会生成待审核建议。自动任务、注入内容和未知来源会被忽略。同一轮事件重复投递时，同一个记忆键的默认值或临时覆盖各只生成一条建议。用户确认后，记忆生效并保留来源。
+
+```bash
+python -m examples.provenance_intake
+```
+
+这个示例会忽略定时任务产生的指令，再演示用户确认「用三条要点总结今天」后如何查回这条偏好及来源。开发者可通过 Python 或 HTTP 提交观察，再通过 MCP 审核。[接入指南](docs/INTEGRATIONS.md#capture-human-observations-from-the-host)
+
 ## 对话压缩或重启后，接着做正确的任务
 
 长对话被压缩或助理重启后，它需要知道**当前做的是哪件事、卡在哪里、接下来做什么**。OpenClaw 社区有议题要求验证压缩和重启后能否找回记忆及其来源。Hermes Agent 的公开问题中也有人报告，压缩后恢复了旧的已完成任务。[OpenClaw 议题](https://github.com/openclaw/openclaw/issues/208542) · [Hermes Agent 议题](https://github.com/NousResearch/hermes-agent/issues/161347)

@@ -15,6 +15,13 @@ def require_text(data, name):
     return value
 
 
+def observation_reference(data, name):
+    value = require_text(data, name)
+    if len(value) > 128 or any(char.isspace() or not char.isprintable() for char in value):
+        raise ValueError(f"{name} must be an opaque identifier of up to 128 characters")
+    return value
+
+
 def found(item):
     if item is None:
         raise LookupError("memory not found")
@@ -146,6 +153,21 @@ def request(store, method, path, data=None):
         return store.keys(ns, agent, prefix, after)
     if url.path == "/v1/suggestions":
         return {"suggestions": store.suggestions(ns, agent, data.get("limit", 20))}
+    if url.path == "/v1/observe":
+        # Origin comes from the host's event metadata. Text is never inspected to infer it.
+        if data.get("origin") != "human":
+            return {"status": "ignored", "reason": "non_human_origin"}
+        provenance = {
+            "origin": "human",
+            "session_id": observation_reference(data, "session_id"),
+            "turn_id": observation_reference(data, "turn_id"),
+        }
+        suggestion = store.suggest(
+            ns, agent, key=require_text(data, "key"), text=require_text(data, "text"),
+            source=require_text(data, "source"), kind=data.get("kind", "preference"),
+            expires_at=data.get("expires_at"), provenance=provenance,
+        )
+        return {"status": suggestion["status"], "suggestion": suggestion}
     if url.path == "/v1/suggest":
         return {"suggestion": store.suggest(
             ns, agent, key=require_text(data, "key"), text=require_text(data, "text"),

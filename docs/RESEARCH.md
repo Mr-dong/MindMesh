@@ -21,3 +21,9 @@ On December 18, 2026, GitHub listed approximately 396k stars for OpenClaw and 27
 | [Hermes Agent #161347](https://github.com/NousResearch/hermes-agent/issues/161347) reports that compaction during delegation can reactivate a completed task. | Look up a specific task by ID and exclude completed work from the default resume list. Preserve the latest blocker with a version check. |
 
 MindMesh implements this at the external storage and tools layer. The host can call the tools around progress and session handoff. The project tests recovery across processes and service restart. Host compaction internals and transcript lineage stay in their respective projects.
+
+## Origin-aware memory intake
+
+On December 21, 2026, GitHub listed approximately 397k stars for OpenClaw and 275k for Hermes Agent. [Hermes Agent #163929](https://github.com/NousResearch/hermes-agent/issues/163929) was open and asked for a turn origin in external memory provider hooks. The report distinguishes genuine user input from automated events and summaries that carry the same chat role. [OpenClaw's provenance documentation](https://docs.openclaw.ai/concepts/memory-provenance) describes origin tracking and admission for its own memory implementation.
+
+MindMesh applies the intake rule at its host adapter boundary. Host-labeled human observations can be staged, reviewed and traced by event reference. Other inputs remain outside the queue. The host supplies the origin and references from its runtime. The examples test MindMesh's boundary and review flow using synthetic events.
