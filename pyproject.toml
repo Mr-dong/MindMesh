@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mindmesh-agent-memory"
-version = "0.8.0"
+version = "0.8.1"
 description = "Local SQLite memory for personal AI agents with temporary overrides, task handoffs and MCP tools"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -16,6 +16,7 @@ mcp = ["mcp>=2.0,<3"]
 
 [project.scripts]
 mindmesh = "mindmesh.server:main"
+mindmesh-agent-memory = "mindmesh.launcher:main"
 
 [project.urls]
 Repository = "https://github.com/Mr-dong/MindMesh"

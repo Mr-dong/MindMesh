@@ -1,0 +1,29 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.mr-dong/mindmesh",
+  "title": "MindMesh",
+  "description": "Local personal agent memory with context refresh, task checkpoints and reviewed preferences.",
+  "repository": {
+    "url": "https://github.com/Mr-dong/MindMesh",
+    "source": "github"
+  },
+  "version": "0.8.1",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "mindmesh-agent-memory",
+      "version": "0.8.1",
+      "runtimeHint": "uvx",
+      "runtimeArguments": [
+        {
+          "type": "named",
+          "name": "--with",
+          "value": "mcp>=2.0,<3"
+        }
+      ],
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}
