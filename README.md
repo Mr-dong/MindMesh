@@ -2,7 +2,7 @@
 
 [![Scorecard scan](https://github.com/Mr-dong/MindMesh/actions/workflows/scorecard.yml/badge.svg)](https://github.com/Mr-dong/MindMesh/actions/workflows/scorecard.yml) · [![M8ven Verified](https://m8ven.ai/badge/mcp/mr-dong/mindmesh?variant=verified)](https://m8ven.ai/mcp/mr-dong/mindmesh?s=readme)
 
-<!-- mcp-name: io.github.mr-dong/mindmesh -->
+<!-- mcp-name: io.github.Mr-dong/mindmesh -->
 
 [English](README.md) · [简体中文](README-CN.md) · [Connect an agent](docs/INTEGRATIONS.md) · [API and storage](docs/DESIGN.md)
 

@@ -1,0 +1,5 @@
+[project]
+name = "mindmesh-bundle"
+version = "0.8.1"
+requires-python = ">=3.10"
+dependencies = ["mcp==2.3.0"]

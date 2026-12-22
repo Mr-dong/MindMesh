@@ -1,0 +1,20 @@
+{
+  "manifest_version": "0.4",
+  "name": "mindmesh",
+  "display_name": "MindMesh",
+  "version": "0.8.1",
+  "description": "Local SQLite memory for personal AI agents with reviewed preferences, context refresh and task checkpoints.",
+  "author": {"name": "MindMesh contributors"},
+  "homepage": "https://github.com/Mr-dong/MindMesh",
+  "server": {
+    "type": "uv",
+    "entry_point": "start.py",
+    "mcp_config": {
+      "command": "uv",
+      "args": ["run", "--directory", "${__dirname}", "start.py"]
+    }
+  },
+  "compatibility": {"platforms": ["darwin", "linux", "win32"], "runtimes": {"python": ">=3.10"}},
+  "keywords": ["personal-agent", "memory", "context-engineering", "sqlite"],
+  "license": "Apache-2.0"
+}
