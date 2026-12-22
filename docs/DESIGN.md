@@ -1,5 +1,9 @@
 # MindMesh memory API
 
+# Conditional context reads
+
+`POST /v1/context-if-changed` accepts a scoped list of exact keys, an optional previous token, and optional limit and character budget. It returns `changed`, `token` and `context`. The context is null when unchanged. The SHA-256 token is derived from the request scope and selected snapshot, excluding usage counters. Expiration is evaluated at read time. This is a read-only snapshot check and does not deliver a stream of events or update host prompts automatically.
+
 [Personal agent examples](../README.md) · [MCP setup](INTEGRATIONS.md) · [简体中文](../README-CN.md)
 
 ## Profiles and storage

@@ -95,6 +95,12 @@ class MindMesh:
             "limit": limit, "max_chars": max_chars, "at": at,
         })
 
+    def context_if_changed(self, keys, *, token=None, limit=10, max_chars=1200):
+        """Refresh a cached current-time key snapshot when its content changes."""
+        return self._call("/v1/context-if-changed", {
+            "keys": keys, "token": token, "limit": limit, "max_chars": max_chars,
+        })
+
     def recall(self, query, limit=5, *, max_chars=None, kinds=None, tags=None):
         """Find active memories by text or labels, with optional type and tag filters."""
         return self._call("/v1/recall", {

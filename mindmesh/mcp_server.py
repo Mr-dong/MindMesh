@@ -81,6 +81,18 @@ def run(path, namespace, agent_id):
         return memory.keys(prefix, after)
 
     @server.tool()
+    def memory_refresh(keys: list[str], token: str | None = None, max_chars: int = 1200,
+                       limit: int = 10) -> dict[str, Any]:
+        """Check whether cached current-time memory for these exact keys changed.
+        Omit token on first read. Save the returned token and pass it on later turns.
+        Replace the cached block when changed is true, including when keys disappear.
+        """
+        result = memory.context_if_changed(keys, token=token, max_chars=max_chars, limit=limit)
+        if result["context"] is not None:
+            result["context"]["memories"] = [compact(item) for item in result["context"]["memories"]]
+        return result
+
+    @server.tool()
     def memory_context(keys: list[str] | None = None, query: str = "",
                        max_chars: int = 1200, limit: int = 10, at: str | None = None) -> dict[str, Any]:
         """Read exact keys in priority order and optional matching notes within a text budget.

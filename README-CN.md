@@ -8,6 +8,16 @@ MindMesh 是面向个人 AI Agent 的自托管长期记忆层。大模型助理�
 
 做上下文工程（Context Engineering）时，可以按键读取已确认的条件，按正文或标签查找相关经验，再按预算把需要的记忆交给模型。助理也可以提出记忆建议，交给用户确认。
 
+## 长会话中及时刷新记忆
+
+另一个会话修改偏好后，长期运行的助理可能继续使用旧提示词。[Hermes Agent 社区议题](https://github.com/NousResearch/hermes-agent/issues/66025)报告了桌面长会话中的这一问题。MindMesh 支持按固定字段检查当前记忆。宿主保存返回的令牌，在每轮开始时检查。发现变化就用返回的上下文替换缓存。临时偏好到期、字段被删除也会在下次检查时体现。
+
+```bash
+python -m examples.context_refresh
+```
+
+MCP 使用 `memory_refresh`，Python 使用 `context_if_changed`，HTTP 使用 `POST /v1/context-if-changed`。检查为只读操作，内容未变时不返回上下文。宿主需要主动调用并替换自己的缓存。[接入说明](docs/INTEGRATIONS.md#refresh-a-cached-context)
+
 ## 避免把自动任务误记成个人偏好
 
 定时任务、系统通知和压缩摘要可能以 `user` 角色进入对话。Hermes Agent 的一个开放议题请求向外部记忆插件传递明确的轮次来源。OpenClaw 则已有自己的来源追踪和写入控制。[Hermes Agent 议题](https://github.com/NousResearch/hermes-agent/issues/163929) · [OpenClaw 来源追踪文档](https://docs.openclaw.ai/concepts/memory-provenance)

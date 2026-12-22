@@ -2,6 +2,14 @@
 
 [English overview](../README.md) · [中文介绍](../README-CN.md) · [API](DESIGN.md)
 
+## Refresh a cached context
+
+At the start of each turn, call `memory_refresh` with the exact keys used in the cached block and the last token. Omit the token on the first call. If `changed` is true, replace the entire block with `context`, including handling `missing_keys` and `omitted_keys`. Save the new token. If false, `context` is null and the cached block can be retained. Keep tokens separate by profile and key list.
+
+For a Python or HTTP host, use `client.context_if_changed(keys, token=previous_token)` or `POST /v1/context-if-changed` with `namespace`, `agent_id`, `keys` and optional `token`, `limit`, `max_chars`. The default limit is 10 and text budget is 1200 characters. The token covers the selected current-time snapshot and request parameters. Checks do not increment usage counters. Changes outside the selected context do not necessarily invalidate the token. This endpoint does not search notes or plan for future timestamps. Use `memory_context` for those operations.
+
+宿主在每轮开始时用相同字段和上次令牌调用检查。若有变化，整体替换缓存并处理缺失或省略的字段。令牌按档案分别保存。需要搜索笔记或查询未来时间时，继续使用 `memory_context`。
+
 ## Install the MCP server
 
 From a clone of [MindMesh](https://github.com/Mr-dong/MindMesh), create a dedicated virtual environment. Python 3.10+ is required. On Windows use `.venv\Scripts\Activate.ps1` to activate it in PowerShell.

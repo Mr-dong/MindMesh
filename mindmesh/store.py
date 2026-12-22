@@ -390,7 +390,7 @@ class Store:
         """ + selection, params)
 
     @staticmethod
-    def _select(db, items, limit, max_chars):
+    def _select(db, items, limit, max_chars, track_usage=True):
         chosen, omitted = [], []
         for item in items:
             size = len(item["text"])
@@ -400,10 +400,12 @@ class Store:
                 continue
             if max_chars is not None:
                 max_chars -= size
-            item["uses"] += 1
+            if track_usage:
+                item["uses"] += 1
             chosen.append(public_item(item))
-        db.executemany("UPDATE memories SET uses=uses+1 WHERE id=?",
-                       [(item["id"],) for item in chosen])
+        if track_usage:
+            db.executemany("UPDATE memories SET uses=uses+1 WHERE id=?",
+                           [(item["id"],) for item in chosen])
         return chosen, omitted
 
     def _rank(self, rows, query, now, score_fn, tags=()):
@@ -425,7 +427,8 @@ class Store:
             ranked = self._rank(rows, query, now, score_fn, {normalize_label(tag) for tag in tags})
             return self._select(db, ranked, limit, max_chars)[0]
 
-    def context(self, namespace, agent_id, keys, query="", limit=10, max_chars=1200, at=None):
+    def context(self, namespace, agent_id, keys, query="", limit=10, max_chars=1200, at=None,
+                *, track_usage=True):
         """Read current fields in caller order, then use remaining room for notes."""
         if not isinstance(keys, list) or len(keys) > 20:
             raise ValueError("keys must be a list of up to 20 strings")
@@ -434,7 +437,7 @@ class Store:
         keys = list(dict.fromkeys(keys))
         if not keys and not query.strip():
             raise ValueError("provide keys or a query")
-        with self.db(write=True) as db:
+        with self.db(write=track_usage) as db:
             now = self.clock()
             target = future_timestamp(at, now, "at") if at is not None else now
             rows = self._effective(db, namespace, agent_id, target, keys, bool(query.strip()))
@@ -446,7 +449,7 @@ class Store:
                     fields[row["key"]] = self._dict(row)
             ordered = [fields[key] for key in keys if key in fields]
             ordered.extend(self._rank(notes, query, now, score))
-            chosen, omitted = self._select(db, ordered, limit, max_chars)
+            chosen, omitted = self._select(db, ordered, limit, max_chars, track_usage)
             for item in chosen:
                 if item["expires_at"] is not None:
                     default = db.execute("""
@@ -460,6 +463,28 @@ class Store:
                 "omitted_keys": omitted,
                 "used_chars": sum(len(item["text"]) for item in chosen),
             }
+
+    def context_if_changed(self, namespace, agent_id, keys, token=None, limit=10, max_chars=1200):
+        """Check a scoped, current-time key snapshot without recording a memory use."""
+        if not isinstance(keys, list) or not keys:
+            raise ValueError("provide at least one key")
+        if token is not None and (not isinstance(token, str) or len(token) != 64
+                                  or any(c not in "0123456789abcdef" for c in token)):
+            raise ValueError("token must be a previous lowercase SHA-256 token")
+        if type(limit) is not int or not 1 <= limit <= 20:
+            raise ValueError("limit must be an integer between 1 and 20")
+        if type(max_chars) is not int or not 1 <= max_chars <= 8000:
+            raise ValueError("max_chars must be an integer between 1 and 8000")
+        context = self.context(namespace, agent_id, keys, limit=limit, max_chars=max_chars,
+                               track_usage=False)
+        # Usage counters can change on unrelated reads and do not change the context.
+        for item in context["memories"]:
+            item.pop("uses", None)
+        payload = [namespace, agent_id, list(dict.fromkeys(keys)), limit, max_chars, context]
+        digest = hashlib.sha256(json.dumps(payload, sort_keys=True, ensure_ascii=False,
+                                           separators=(",", ":")).encode()).hexdigest()
+        return {"changed": digest != token, "token": digest,
+                "context": context if digest != token else None}
 
     @staticmethod
     def _active(item, now):

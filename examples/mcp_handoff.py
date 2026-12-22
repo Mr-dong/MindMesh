@@ -35,6 +35,8 @@ async def handoff(path):
         assert pending["suggestions"][0]["provenance"]["turn_id"] == "turn-2"
         # Simulate an explicit user approval in this synthetic demo.
         await call(client, "memory_review", suggestion_id=suggestion["id"], decision="accept")
+        cached = await call(client, "memory_refresh", keys=["briefing.style"])
+        assert cached["changed"]
         saved = await call(client, "memory_save", key=key, kind="task", tags=["personal"],
                            text="Outline approved. Draft three guest questions.", source="user")
         print("Session 1 saved", saved["text"])
@@ -53,6 +55,13 @@ async def handoff(path):
         print("Structured checkpoint resumed and closed")
         style = await call(client, "memory_context", keys=["briefing.style"])
         assert style["memories"][0]["text"] == "Three bullets"
+        unchanged = await call(client, "memory_refresh", keys=["briefing.style"], token=cached["token"])
+        assert not unchanged["changed"] and unchanged["context"] is None
+        await call(client, "memory_save", key="briefing.style", kind="preference",
+                   text="Five bullets", source="User update",
+                   expected_version=style["memories"][0]["version"])
+        refreshed = await call(client, "memory_refresh", keys=["briefing.style"], token=cached["token"])
+        assert refreshed["context"]["memories"][0]["text"] == "Five bullets"
         print("Human observation reviewed over MCP and recalled in a new process")
         matches = await call(client, "memory_search", query="podcast", kinds=["task"],
                              tags=["personal"], max_chars=300)

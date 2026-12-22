@@ -146,6 +146,10 @@ def request(store, method, path, data=None):
             kinds=recall_filter(data, "kinds"), tags=recall_filter(data, "tags"),
         )}
 
+    if url.path == "/v1/context-if-changed":
+        return store.context_if_changed(ns, agent, data.get("keys"), data.get("token"),
+                                        data.get("limit", 10), data.get("max_chars", 1200))
+
     if url.path == "/v1/keys":
         prefix, after = data.get("prefix", ""), data.get("after", "")
         if not isinstance(prefix, str) or not isinstance(after, str):

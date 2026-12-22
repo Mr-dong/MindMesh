@@ -1,5 +1,11 @@
 # Related projects · 参考项目
 
+# Refreshing long-running context
+
+On December 22, 2026, GitHub listed approximately 397k stars for OpenClaw and 275k for Hermes Agent. [Hermes Agent #66025](https://github.com/NousResearch/hermes-agent/issues/66025) was open and reported stale memory snapshots in long-running desktop sessions after another session or the user edits memory. This is a community report about that workflow, not a measurement of every host.
+
+MindMesh 0.8 adds conditional current-time reads for exact keys. A host can check a cached block at turn boundaries and replace it when the token changes, including after a temporary override expires. The host must integrate the check. Tests cover separate clients, deletion, expiry, scope and read-only checks.
+
 Repository star counts are a snapshot from 2026-12-16 and change over time. The projects differ in scope and their advertised benchmarks are not measurements of MindMesh.
 
 | Project | Stars at review | Relevant idea | MindMesh implementation |

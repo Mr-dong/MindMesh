@@ -8,6 +8,16 @@ MindMesh is a self-hosted long-term memory layer for personal AI agents. It give
 
 For context engineering, read confirmed constraints by key, find relevant past work by text or label, and pass only the memory that fits your context budget. The assistant can propose new memories for user review.
 
+## Refresh memory in long-running sessions
+
+An assistant can keep using an old prompt after another session changes a preference. A [Hermes Agent community report](https://github.com/NousResearch/hermes-agent/issues/66025) describes this with long-running desktop sessions. MindMesh provides a conditional read for exact keys. The host saves the returned token and checks it at turn boundaries. When the effective memory changes, replace the cached block with the returned context. Expired overrides and deleted keys are reflected in the next check.
+
+```bash
+python -m examples.context_refresh
+```
+
+Use `memory_refresh` over MCP, `context_if_changed` in Python, or `POST /v1/context-if-changed` over HTTP. The check is read-only and returns no context when unchanged. The host must call it and replace its own cached prompt block. [Integration details](docs/INTEGRATIONS.md#refresh-a-cached-context)
+
 ## Keep automated turns out of personal memory
 
 A scheduled briefing or compaction summary can arrive labeled as a user message. Hermes Agent has an open issue asking for an explicit turn origin so external memory providers can distinguish those events from human input. OpenClaw documents its own provenance and ingestion controls. [Hermes Agent issue](https://github.com/NousResearch/hermes-agent/issues/163929) · [OpenClaw provenance](https://docs.openclaw.ai/concepts/memory-provenance)
