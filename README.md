@@ -1,6 +1,6 @@
 # MindMesh · Personal AI Agent Memory
 
-[![Scorecard scan](https://github.com/Mr-dong/MindMesh/actions/workflows/scorecard.yml/badge.svg)](https://github.com/Mr-dong/MindMesh/actions/workflows/scorecard.yml) · [![M8ven Verified](https://m8ven.ai/badge/mcp/mr-dong/mindmesh?variant=verified)](https://m8ven.ai/mcp/mr-dong/mindmesh?s=readme)
+[![OpenSSF Baseline](https://www.bestpractices.dev/projects/18512/baseline)](https://www.bestpractices.dev/en/projects/18512/baseline-1) [![MindMesh on Glama](https://glama.ai/mcp/servers/Mr-dong/MindMesh/badges/score.svg)](https://glama.ai/mcp/servers/Mr-dong/MindMesh) [![Scorecard scan](https://github.com/Mr-dong/MindMesh/actions/workflows/scorecard.yml/badge.svg)](https://github.com/Mr-dong/MindMesh/actions/workflows/scorecard.yml) [![M8ven Verified](https://m8ven.ai/badge/mcp/mr-dong/mindmesh?variant=verified)](https://m8ven.ai/mcp/mr-dong/mindmesh?s=readme)
 
 <!-- mcp-name: io.github.Mr-dong/mindmesh -->
 
@@ -11,6 +11,10 @@
 MindMesh is a self-hosted long-term memory layer for personal AI agents. It gives LLM assistants persistent preferences, expiring exceptions and task checkpoints. Use it from Python, over HTTP or as a Model Context Protocol (MCP) server for hosts such as OpenClaw and Hermes Agent. Data stays in a local SQLite database.
 
 For context engineering, read confirmed constraints by key, find relevant past work by text or label, and pass only the memory that fits your context budget. The assistant can propose new memories for user review.
+
+**Install the MCP extension** from the [GitHub release](https://github.com/Mr-dong/MindMesh/releases/tag/mcpb-v0.8.1). Verify `mindmesh.mcpb` against `SHA256SUMS` and open it in a client that supports MCPB 0.4 and uv. First launch downloads dependencies from PyPI. The default profile uses `~/.mindmesh/memory.sqlite3`. For separate work and personal databases, follow the [stdio setup guide](docs/INTEGRATIONS.md).
+
+[Official MCP Registry record](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Mr-dong%2Fmindmesh/versions/0.8.1) · [Glama tool list](https://glama.ai/mcp/servers/Mr-dong/MindMesh/schema) · [OpenSSF Baseline self-assessment](https://www.bestpractices.dev/en/projects/18512/baseline-1)
 
 ## Refresh memory in long-running sessions
 

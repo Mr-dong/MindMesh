@@ -9,3 +9,6 @@ dist/
 .venv/
 .env
 .DS_Store
+.coverage
+.coverage.*
+.ruff_cache/
