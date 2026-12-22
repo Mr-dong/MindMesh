@@ -20,9 +20,9 @@ jobs:
           python-version: '3.12'
       - name: Test and build the source bundle
         run: |
-          python -m unittest discover -s tests -v
+          python -m pip install -r scripts/requirements-quality.txt "uv==0.14.0"
+          python scripts/check_quality.py
           python scripts/build_mcpb.py
-          python -m pip install "mcp==2.3.0" "uv==0.14.0"
           python scripts/test_mcpb.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
