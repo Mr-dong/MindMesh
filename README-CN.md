@@ -1,6 +1,6 @@
 # MindMesh · 个人 AI 助理的长期记忆
 
-[![M8ven Verified](https://m8ven.ai/badge/mcp/mr-dong/mindmesh?variant=verified)](https://m8ven.ai/mcp/mr-dong/mindmesh?s=readme)
+[![Scorecard scan](https://github.com/Mr-dong/MindMesh/actions/workflows/scorecard.yml/badge.svg)](https://github.com/Mr-dong/MindMesh/actions/workflows/scorecard.yml) · [![M8ven Verified](https://m8ven.ai/badge/mcp/mr-dong/mindmesh?variant=verified)](https://m8ven.ai/mcp/mr-dong/mindmesh?s=readme)
 
 [English](README.md) · [简体中文](README-CN.md) · [接入个人助理](docs/INTEGRATIONS.md) · [接口与存储](docs/DESIGN.md)
 
