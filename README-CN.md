@@ -1,5 +1,7 @@
 # MindMesh · 个人 AI 助理的长期记忆
 
+[![M8ven Verified](https://m8ven.ai/badge/mcp/mr-dong/mindmesh?variant=verified)](https://m8ven.ai/mcp/mr-dong/mindmesh?s=readme)
+
 [English](README.md) · [简体中文](README-CN.md) · [接入个人助理](docs/INTEGRATIONS.md) · [接口与存储](docs/DESIGN.md)
 
 **“我平时 10 点以后开会，只有今天要等到下午 2 点。”** 如果现在让助理约明天的会，它该推荐几点？

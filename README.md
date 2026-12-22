@@ -1,5 +1,7 @@
 # MindMesh · Personal AI Agent Memory
 
+[![M8ven Verified](https://m8ven.ai/badge/mcp/mr-dong/mindmesh?variant=verified)](https://m8ven.ai/mcp/mr-dong/mindmesh?s=readme)
+
 [English](README.md) · [简体中文](README-CN.md) · [Connect an agent](docs/INTEGRATIONS.md) · [API and storage](docs/DESIGN.md)
 
 **“I can meet from 10 am most days. Today, make it 2 pm.”** What time should your assistant suggest for tomorrow?
