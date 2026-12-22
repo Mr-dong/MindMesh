@@ -1,6 +1,6 @@
 # MindMesh · 个人 AI 助理的长期记忆
 
-[![Scorecard scan](https://github.com/Mr-dong/MindMesh/actions/workflows/scorecard.yml/badge.svg)](https://github.com/Mr-dong/MindMesh/actions/workflows/scorecard.yml) · [![M8ven Verified](https://m8ven.ai/badge/mcp/mr-dong/mindmesh?variant=verified)](https://m8ven.ai/mcp/mr-dong/mindmesh?s=readme)
+[![OpenSSF Baseline](https://www.bestpractices.dev/projects/18512/baseline)](https://www.bestpractices.dev/en/projects/18512/baseline-1) [![MindMesh on Glama](https://glama.ai/mcp/servers/Mr-dong/MindMesh/badges/score.svg)](https://glama.ai/mcp/servers/Mr-dong/MindMesh) [![Scorecard scan](https://github.com/Mr-dong/MindMesh/actions/workflows/scorecard.yml/badge.svg)](https://github.com/Mr-dong/MindMesh/actions/workflows/scorecard.yml) [![M8ven Verified](https://m8ven.ai/badge/mcp/mr-dong/mindmesh?variant=verified)](https://m8ven.ai/mcp/mr-dong/mindmesh?s=readme)
 
 [English](README.md) · [简体中文](README-CN.md) · [接入个人助理](docs/INTEGRATIONS.md) · [接口与存储](docs/DESIGN.md)
 
@@ -9,6 +9,10 @@
 MindMesh 是面向个人 AI Agent 的自托管长期记忆层。大模型助理可以保存长期偏好、临时例外和任务进度，数据保存在本地 SQLite。支持 Python、HTTP 和 Model Context Protocol（MCP），可作为 OpenClaw、Hermes Agent 等宿主的外部记忆工具。
 
 做上下文工程（Context Engineering）时，可以按键读取已确认的条件，按正文或标签查找相关经验，再按预算把需要的记忆交给模型。助理也可以提出记忆建议，交给用户确认。
+
+**安装 MCP 扩展**　从 [GitHub Release](https://github.com/Mr-dong/MindMesh/releases/tag/mcpb-v0.8.1) 下载 `mindmesh.mcpb`，对照 `SHA256SUMS` 校验后，在支持 MCPB 0.4 和 uv 的客户端打开。首次启动会从 PyPI 下载依赖。默认档案保存在本机 `~/.mindmesh/memory.sqlite3`。需要隔离工作和私人记忆时，请按[接入指南](docs/INTEGRATIONS.md)配置不同数据库。
+
+[官方 MCP 目录记录](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Mr-dong%2Fmindmesh/versions/0.8.1) · [Glama 工具清单](https://glama.ai/mcp/servers/Mr-dong/MindMesh/schema) · [OpenSSF 安全基线自评](https://www.bestpractices.dev/en/projects/18512/baseline-1)
 
 ## 长会话中及时刷新记忆
 
