@@ -1,6 +1,8 @@
 """One request contract for embedded, HTTP and MCP integrations."""
 
 import re
+
+from .transfer import export_packet, stage_packet
 from urllib.parse import parse_qs, unquote, urlsplit
 
 
@@ -150,6 +152,10 @@ def request(store, method, path, data=None):
         return store.context_if_changed(ns, agent, data.get("keys"), data.get("token"),
                                         data.get("limit", 10), data.get("max_chars", 1200))
 
+    if url.path == "/v1/transfer/export":
+        return export_packet(store, ns, agent, data.get("keys"))
+    if url.path == "/v1/transfer/stage":
+        return stage_packet(store, ns, agent, data.get("packet"), data.get("source"))
     if url.path == "/v1/keys":
         prefix, after = data.get("prefix", ""), data.get("after", "")
         if not isinstance(prefix, str) or not isinstance(after, str):

@@ -48,6 +48,14 @@ class MindMesh:
             "expected_version": expected_version,
         })
 
+    def export_transfer(self, keys):
+        """Export only explicitly selected current keys for a user-approved handoff."""
+        return self._call("/v1/transfer/export", {"keys": keys})
+
+    def stage_transfer(self, packet, *, source):
+        """Stage a single entry for review in this profile."""
+        return self._call("/v1/transfer/stage", {"packet": packet, "source": source})
+
     def keys(self, prefix="", after=""):
         return self._call("/v1/keys", {"prefix": prefix, "after": after})
 
