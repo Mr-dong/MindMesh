@@ -25,6 +25,7 @@ jobs:
           python -m pip install -r scripts/requirements-quality.txt
           python scripts/check_quality.py
       - run: python -m examples.personal_agent
+      - run: python -m examples.memory_transfer
       - run: python -m examples.memory_review
       - run: python -m examples.memory_search
       - run: python -m examples.task_checkpoint

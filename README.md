@@ -16,6 +16,18 @@ For context engineering, read confirmed constraints by key, find relevant past w
 
 [Official MCP Registry record](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Mr-dong%2Fmindmesh/versions/0.8.1) · [Glama tool list](https://glama.ai/mcp/servers/Mr-dong/MindMesh/schema) · [OpenSSF Baseline self-assessment](https://www.bestpractices.dev/en/projects/18512/baseline-1)
 
+## Transfer selected memories between agents
+
+This feature is available from the current source branch. The published v0.8.1 bundle predates it.
+
+A personal writing assistant can pass an approved style preference to a planning assistant without copying its entire memory database. Export selected keys, stage one entry in the destination profile, then ask the user to review it. Changes made to the destination after staging cause a conflict on acceptance.
+
+```bash
+python -m examples.memory_transfer
+```
+
+Use `export_transfer(keys)` and `stage_transfer(packet, source=...)` in Python, or MCP tools `memory_transfer_export` and `memory_transfer_stage`. The host must authorize disclosure and transport the packet. Packets contain plaintext memory and are untrusted input. They include the current value and expiry, with no audit history or hidden defaults. Stage one entry at a time. See the [transfer guide](docs/MEMORY-TRANSFER.md) and [10-project review](docs/RESEARCH-2026-12.md).
+
 ## Refresh memory in long-running sessions
 
 An assistant can keep using an old prompt after another session changes a preference. A [Hermes Agent community report](https://github.com/NousResearch/hermes-agent/issues/66025) describes this with long-running desktop sessions. MindMesh provides a conditional read for exact keys. The host saves the returned token and checks it at turn boundaries. When the effective memory changes, replace the cached block with the returned context. Expired overrides and deleted keys are reflected in the next check.

@@ -14,6 +14,18 @@ MindMesh 是面向个人 AI Agent 的自托管长期记忆层。大模型助理�
 
 [官方 MCP 目录记录](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Mr-dong%2Fmindmesh/versions/0.8.1) · [Glama 工具清单](https://glama.ai/mcp/servers/Mr-dong/MindMesh/schema) · [OpenSSF 安全基线自评](https://www.bestpractices.dev/en/projects/18512/baseline-1)
 
+## 在 Agent 之间交接选定记忆
+
+此功能已加入当前源码分支。已发布的 v0.8.1 安装包尚未包含该功能。
+
+写作助理可以把已确认的表达偏好交给规划助理，无需复制整个数据库。按键导出后，在目标档案中逐条创建待审核建议。用户确认后才生效。审核期间目标字段若已更新，旧建议会触发版本冲突。
+
+```bash
+python -m examples.memory_transfer
+```
+
+Python 使用 `export_transfer(keys)` 和 `stage_transfer(packet, source=...)`，MCP 使用 `memory_transfer_export` 和 `memory_transfer_stage`。宿主负责取得分享授权并传输数据。交接包包含明文记忆，应按不可信输入处理。包内包含当前值和到期时间，不包含审计历史及被临时值遮蔽的默认值。详见[交接指南](docs/MEMORY-TRANSFER.md)和[十个项目调研](docs/RESEARCH-2026-12.md)。
+
 ## 长会话中及时刷新记忆
 
 另一个会话修改偏好后，长期运行的助理可能继续使用旧提示词。[Hermes Agent 社区议题](https://github.com/NousResearch/hermes-agent/issues/66025)报告了桌面长会话中的这一问题。MindMesh 支持按固定字段检查当前记忆。宿主保存返回的令牌，在每轮开始时检查。发现变化就用返回的上下文替换缓存。临时偏好到期、字段被删除也会在下次检查时体现。
