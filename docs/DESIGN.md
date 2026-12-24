@@ -33,6 +33,9 @@ Every POST accepts a JSON object including `namespace` and `agent_id`. Pass both
 | `GET /v1/tasks/{task_id}` | Read one task checkpoint in the requested profile |
 | `POST /v1/tasks/{task_id}` | Replace a checkpoint with the expected version. See field requirements below |
 | `POST /v1/feedback` | `memory_id`, `outcome`, optional `note` and `expected_version`. Corrections require `corrected_text` |
+| `POST /v1/memory-health` | Optional `max_age_days` and `limit`. Read-only review candidates for one profile, without memory text |
+| `POST /v1/transfer/export` | Explicit `keys`. Returns current selected fields in a versioned transfer packet |
+| `POST /v1/transfer/stage` | One-entry `packet` and descriptive `source`. Creates a pending suggestion that requires `POST /v1/review` |
 | `GET /v1/memories/{id}` | Current record with a `revisions` array in write order |
 | `POST /v1/memories/{id}/promote` | Requires more helpful than unhelpful votes. Optional `expected_version` and `note` |
 | `POST /v1/memories/{id}/forget` | Retire one record. Retiring an override reveals any default. Optional `expected_version` and `note` |

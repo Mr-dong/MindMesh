@@ -23,6 +23,8 @@ python -m examples.mcp_handoff
 
 The example uses the [official MCP Python SDK](https://py.sdk.modelcontextprotocol.io/run/) over stdio. A first process saves a podcast task. A second process searches for the task, reads the checkpoint, records feedback, updates the next step and retires the task. Its temporary database is removed on exit.
 
+The `examples.memory_transfer` and `examples.memory_health` demos use synthetic data and temporary databases. Read the [transfer guide](MEMORY-TRANSFER.md) before sharing a packet and the [health guide](MEMORY-HEALTH.md) before acting on review candidates. Health results are heuristic metadata. Approval and changes remain explicit host actions.
+
 在运行个人助理的那台机器上安装，使用同一个虚拟环境生成配置。示例会启动两个独立的 MCP 服务进程，展示任务交接，退出后清理示例数据库。正式使用时请指定自己的持久化路径。
 
 ## Configure one private profile
@@ -59,6 +61,8 @@ Add the following to the assistant's instructions. Some clients prefix tool name
 | `memory_keys` | “What was I working on?” | `prefix="task."` returns field names. Pass `next` as `after` to page. |
 | `memory_search` | “Where did I leave the podcast?” | Search by words, keys or tags. Use `kinds=["task"]` and optional project tags. Read any time-sensitive preference again with `memory_context`. |
 | `memory_context` | Immediately before making a suggestion | `keys` are ordered. `query` searches additional unkeyed notes. `at` selects a future instant. Check `missing_keys` and `omitted_keys`. |
+| `memory_health` | The user asks to review long-term memory quality | Returns metadata and review reasons within the active profile. It never returns text or mutates memory. Ask before changing a candidate. |
+| `memory_transfer_export` / `memory_transfer_stage` | The user requests a selected memory handoff | Export keys only after permission to share. Stage one entry in the destination profile, display it, and wait for explicit approval before `memory_review`. |
 | `memory_save` | A confirmed preference or completed step | `key` identifies a field. Use `tags` for later search. Supply `expires_at` for the temporary layer. Omit `key` for a searchable note. |
 | `memory_feedback` | A known outcome or explicit correction | Send `memory_id`, `expected_version` and `outcome`. For `correction` include `corrected_text`. |
 | `memory_forget` | Explicit request to stop using a memory | Use the current `expected_version` and either a key for both layers or one `memory_id` for a single layer. History remains on disk. |

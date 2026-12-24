@@ -76,6 +76,13 @@ def run(path, namespace, agent_id):
         return memory.review(suggestion_id, decision)
 
     @server.tool()
+    def memory_health(max_age_days: int = 180, limit: int = 50) -> dict[str, Any]:
+        """Find possible stale or low-confidence memories in this profile.
+        Returns metadata only. Ask before changing, forgetting or rewriting any item.
+        """
+        return memory.health_report(max_age_days=max_age_days, limit=limit)
+
+    @server.tool()
     def memory_transfer_export(keys: list[str]) -> dict[str, Any]:
         """Export selected current keys only when the user authorizes sharing them."""
         return memory.export_transfer(keys)

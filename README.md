@@ -14,11 +14,11 @@ For context engineering, read confirmed constraints by key, find relevant past w
 
 **Install the MCP extension** from the [GitHub release](https://github.com/Mr-dong/MindMesh/releases/tag/mcpb-v0.8.1). Verify `mindmesh.mcpb` against `SHA256SUMS` and open it in a client that supports MCPB 0.4 and uv. First launch downloads dependencies from PyPI. The default profile uses `~/.mindmesh/memory.sqlite3`. For separate work and personal databases, follow the [stdio setup guide](docs/INTEGRATIONS.md).
 
+The published v0.8.1 bundle predates selected memory transfer and the health report. Use the current source branch for those tools.
+
 [Official MCP Registry record](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Mr-dong%2Fmindmesh/versions/0.8.1) · [Glama tool list](https://glama.ai/mcp/servers/Mr-dong/MindMesh/schema) · [OpenSSF Baseline self-assessment](https://www.bestpractices.dev/en/projects/18512/baseline-1)
 
 ## Transfer selected memories between agents
-
-This feature is available from the current source branch. The published v0.8.1 bundle predates it.
 
 A personal writing assistant can pass an approved style preference to a planning assistant without copying its entire memory database. Export selected keys, stage one entry in the destination profile, then ask the user to review it. Changes made to the destination after staging cause a conflict on acceptance.
 
@@ -26,7 +26,19 @@ A personal writing assistant can pass an approved style preference to a planning
 python -m examples.memory_transfer
 ```
 
-Use `export_transfer(keys)` and `stage_transfer(packet, source=...)` in Python, or MCP tools `memory_transfer_export` and `memory_transfer_stage`. The host must authorize disclosure and transport the packet. Packets contain plaintext memory and are untrusted input. They include the current value and expiry, with no audit history or hidden defaults. Stage one entry at a time. See the [transfer guide](docs/MEMORY-TRANSFER.md) and [10-project review](docs/RESEARCH-2026-12.md).
+Use `export_transfer(keys)` and `stage_transfer(packet, source=...)` in Python, or MCP tools `memory_transfer_export` and `memory_transfer_stage`. The host must authorize disclosure and transport the packet. Packets contain plaintext memory and are untrusted input. They include the current value and expiry, with no audit history or hidden defaults. Stage one entry at a time. See the [transfer guide](docs/MEMORY-TRANSFER.md) and [100-project review](docs/RESEARCH-100.md).
+
+## Review possible memory drift
+
+Long-running agents can keep outdated information or repeat the same unhelpful memory. The profile-scoped health report lists entries with reasons such as low confidence, repeated unhelpful feedback, or old records that are rarely used. It returns metadata and IDs without memory text. It does not change or delete entries.
+
+```python
+report = memory.health_report(max_age_days=180)
+for item in report["candidates"]:
+    print(item["key"], item["reasons"], item["version"])
+```
+
+MCP exposes the same read-only report as `memory_health`. Review a candidate with the user, then use the existing correction or forget operation after approval. Age threshold defaults to 180 days. Low confidence is below 0.45, and repeated negative feedback means at least two unhelpful reports outnumber helpful ones. See the [memory health guide](docs/MEMORY-HEALTH.md).
 
 ## Refresh memory in long-running sessions
 

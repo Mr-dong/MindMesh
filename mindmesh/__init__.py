@@ -6,6 +6,7 @@ from urllib.request import Request, urlopen
 
 from .api import request
 from .store import Store, VersionConflict
+from .health import memory_health
 
 __all__ = ["MindMesh", "VersionConflict"]
 
@@ -46,6 +47,14 @@ class MindMesh:
             "text": text, "type": kind, "source": source, "confidence": confidence,
             "tags": [] if tags is None else tags, "key": key, "expires_at": expires_at,
             "expected_version": expected_version,
+        })
+
+    def health_report(self, *, max_age_days=180, limit=50):
+        """Find review candidates in this profile without reading memory text or editing it."""
+        if self._store is not None:
+            return memory_health(self._store, self.namespace, self.agent_id, max_age_days, limit)
+        return self._call("/v1/memory-health", {
+            "max_age_days": max_age_days, "limit": limit,
         })
 
     def export_transfer(self, keys):

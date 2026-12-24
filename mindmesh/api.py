@@ -1,9 +1,10 @@
 """One request contract for embedded, HTTP and MCP integrations."""
 
 import re
-
-from .transfer import export_packet, stage_packet
 from urllib.parse import parse_qs, unquote, urlsplit
+
+from .health import memory_health
+from .transfer import export_packet, stage_packet
 
 
 TASK_STATUSES = ("active", "blocked", "done")
@@ -152,6 +153,9 @@ def request(store, method, path, data=None):
         return store.context_if_changed(ns, agent, data.get("keys"), data.get("token"),
                                         data.get("limit", 10), data.get("max_chars", 1200))
 
+    if url.path == "/v1/memory-health":
+        return memory_health(store, ns, agent, data.get("max_age_days", 180),
+                             data.get("limit", 50))
     if url.path == "/v1/transfer/export":
         return export_packet(store, ns, agent, data.get("keys"))
     if url.path == "/v1/transfer/stage":
