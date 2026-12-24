@@ -12,11 +12,11 @@ MindMesh 是面向个人 AI Agent 的自托管长期记忆层。大模型助理�
 
 **安装 MCP 扩展**　从 [GitHub Release](https://github.com/Mr-dong/MindMesh/releases/tag/mcpb-v0.8.1) 下载 `mindmesh.mcpb`，对照 `SHA256SUMS` 校验后，在支持 MCPB 0.4 和 uv 的客户端打开。首次启动会从 PyPI 下载依赖。默认档案保存在本机 `~/.mindmesh/memory.sqlite3`。需要隔离工作和私人记忆时，请按[接入指南](docs/INTEGRATIONS.md)配置不同数据库。
 
+已发布的 v0.8.1 安装包尚未包含跨 Agent 记忆交接和健康报告。使用这两项功能请从当前源码运行。
+
 [官方 MCP 目录记录](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Mr-dong%2Fmindmesh/versions/0.8.1) · [Glama 工具清单](https://glama.ai/mcp/servers/Mr-dong/MindMesh/schema) · [OpenSSF 安全基线自评](https://www.bestpractices.dev/en/projects/18512/baseline-1)
 
 ## 在 Agent 之间交接选定记忆
-
-此功能已加入当前源码分支。已发布的 v0.8.1 安装包尚未包含该功能。
 
 写作助理可以把已确认的表达偏好交给规划助理，无需复制整个数据库。按键导出后，在目标档案中逐条创建待审核建议。用户确认后才生效。审核期间目标字段若已更新，旧建议会触发版本冲突。
 
@@ -24,7 +24,19 @@ MindMesh 是面向个人 AI Agent 的自托管长期记忆层。大模型助理�
 python -m examples.memory_transfer
 ```
 
-Python 使用 `export_transfer(keys)` 和 `stage_transfer(packet, source=...)`，MCP 使用 `memory_transfer_export` 和 `memory_transfer_stage`。宿主负责取得分享授权并传输数据。交接包包含明文记忆，应按不可信输入处理。包内包含当前值和到期时间，不包含审计历史及被临时值遮蔽的默认值。详见[交接指南](docs/MEMORY-TRANSFER.md)和[十个项目调研](docs/RESEARCH-2026-12.md)。
+Python 使用 `export_transfer(keys)` 和 `stage_transfer(packet, source=...)`，MCP 使用 `memory_transfer_export` 和 `memory_transfer_stage`。宿主负责取得分享授权并传输数据。交接包包含明文记忆，应按不可信输入处理。包内包含当前值和到期时间，不包含审计历史及被临时值遮蔽的默认值。详见[交接指南](docs/MEMORY-TRANSFER.md)和[100 个项目调研](docs/RESEARCH-100.md)。
+
+## 检查可能过时的记忆
+
+长期运行的 Agent 可能继续使用旧信息，或重复使用已被标记为无帮助的记忆。按档案运行健康报告，可找出可信度偏低、多次收到负面反馈，或长期很少读取的记录。报告只返回标识和原因，不包含记忆正文，也不会修改或删除数据。
+
+```python
+report = memory.health_report(max_age_days=180)
+for item in report["candidates"]:
+    print(item["key"], item["reasons"], item["version"])
+```
+
+MCP 工具为 `memory_health`。报告默认检查 180 天以上且几乎未读取的记录。低可信度阈值为 0.45，至少两次无帮助反馈且无帮助次数多于有帮助次数时会提示复核。请与用户确认后，再使用已有的纠正或删除操作。详见[记忆健康指南](docs/MEMORY-HEALTH.md)。
 
 ## 长会话中及时刷新记忆
 

@@ -23,7 +23,7 @@ def build(out):
     # No working directories, databases or environment files enter this archive.
     entries = {n: ROOT / "mcpb" / n for n in ("manifest.json", "start.py", "pyproject.toml")}
     entries["LICENSE"] = ROOT / "LICENSE"
-    for module in ("__init__", "__main__", "api", "launcher", "mcp_server", "scoring", "server", "store", "transfer"):
+    for module in ("__init__", "__main__", "api", "health", "launcher", "mcp_server", "scoring", "server", "store", "transfer"):
         path = f"mindmesh/{module}.py"
         entries[path] = ROOT / path
     with zipfile.ZipFile(bundle, "w") as archive:
