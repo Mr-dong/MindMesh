@@ -14,7 +14,31 @@ For context engineering, read confirmed constraints by key, find relevant past w
 
 **Install the MCP extension** from the [GitHub release](https://github.com/Mr-dong/MindMesh/releases/tag/mcpb-v0.8.1). Verify `mindmesh.mcpb` against `SHA256SUMS` and open it in a client that supports MCPB 0.4 and uv. First launch downloads dependencies from PyPI. The default profile uses `~/.mindmesh/memory.sqlite3`. For separate work and personal databases, follow the [stdio setup guide](docs/INTEGRATIONS.md).
 
-The published v0.8.1 bundle predates selected memory transfer and the health report. Use the current source branch for those tools.
+The published v0.8.1 bundle predates selected memory transfer, health reports, action receipts and key erasure. Use the current source branch for those tools.
+
+## Resume with action receipts
+
+Context compaction can hide actions an agent already completed. A [Claude Code report](https://github.com/anthropics/claude-code/issues/75759) describes this failure mode. After the host verifies an action, MindMesh can record a stable event ID, a short result and an evidence reference alongside the task checkpoint. Read the latest receipts before resuming. Retries with the same content return the existing record.
+
+## Review and erase a key's history
+
+Forgetting removes a key from recall while keeping revisions. When the user requests deletion of its stored history, preview the affected record counts, obtain explicit approval, and confirm with the preview token. A changed snapshot requires a new preview. [OpenClaw documents](https://github.com/openclaw/openclaw/blob/main/docs/concepts/memory-provenance.md) why deletion coverage matters. MindMesh's operation covers the selected key in one profile. Backups, transcripts, other keys and SQLite free pages remain outside its scope.
+
+```bash
+python -m examples.memory_lifecycle
+```
+
+The Python, MCP and HTTP interfaces, retry behavior and deletion limits are in the [action receipts and erasure guide](docs/MEMORY-LIFECYCLE.md). Receipts are host assertions and do not guarantee exactly-once external actions. Explore the [second review of 100 projects](docs/RESEARCH-100-2.md) for the evidence and design choices.
+
+## What the agent community is asking for
+
+| Public feedback | MindMesh's current approach |
+| --- | --- |
+| [Hermes #66025](https://github.com/NousResearch/hermes-agent/issues/66025) reports stale memory prompts in long sessions. | Refresh selected keys when the host checks for changes. |
+| [Hermes #163929](https://github.com/NousResearch/hermes-agent/issues/163929) requests explicit turn origin for memory providers. | Stage host-classified human observations for review. |
+| [Hermes #161347](https://github.com/NousResearch/hermes-agent/issues/161347) reports stale task resumption after compression. | Read versioned checkpoints and host-recorded action receipts before resuming. |
+
+These reports describe specific host scenarios. Integration still requires the host to call the tools. Help build [host adapters and tests](CONTRIBUTING.md) or propose a use case in [Issues](https://github.com/Mr-dong/MindMesh/issues).
 
 [Official MCP Registry record](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Mr-dong%2Fmindmesh/versions/0.8.1) · [Glama tool list](https://glama.ai/mcp/servers/Mr-dong/MindMesh/schema) · [OpenSSF Baseline self-assessment](https://www.bestpractices.dev/en/projects/18512/baseline-1)
 

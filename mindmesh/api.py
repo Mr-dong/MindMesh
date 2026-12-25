@@ -3,7 +3,9 @@
 import re
 from urllib.parse import parse_qs, unquote, urlsplit
 
+from .erasure import erase_key, preview_erasure
 from .health import memory_health
+from .receipts import list_receipts, record_receipt
 from .transfer import export_packet, stage_packet
 
 
@@ -156,6 +158,19 @@ def request(store, method, path, data=None):
     if url.path == "/v1/memory-health":
         return memory_health(store, ns, agent, data.get("max_age_days", 180),
                              data.get("limit", 50))
+    if url.path == "/v1/task-receipts":
+        return {"receipt": record_receipt(
+            store, ns, agent, validate_task_id(data.get("task_id")), data.get("event_id"),
+            data.get("action"), data.get("evidence"), data.get("expected_version"),
+        )}
+    if url.path == "/v1/task-receipts/list":
+        return list_receipts(store, ns, agent, validate_task_id(data.get("task_id")),
+                             data.get("before"), data.get("limit", 10))
+    if url.path == "/v1/erasure/preview":
+        return preview_erasure(store, ns, agent, require_text(data, "key"))
+    if url.path == "/v1/erasure/confirm":
+        return erase_key(store, ns, agent, require_text(data, "key"), data.get("token"),
+                         confirm=data.get("confirm", False))
     if url.path == "/v1/transfer/export":
         return export_packet(store, ns, agent, data.get("keys"))
     if url.path == "/v1/transfer/stage":

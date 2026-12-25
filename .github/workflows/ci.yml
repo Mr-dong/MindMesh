@@ -30,6 +30,7 @@ jobs:
       - run: python -m examples.memory_review
       - run: python -m examples.memory_search
       - run: python -m examples.task_checkpoint
+      - run: python -m examples.memory_lifecycle
       - run: python -m examples.provenance_intake
       - run: python -m examples.context_refresh
       - if: matrix.python-version == '3.12'

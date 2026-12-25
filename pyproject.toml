@@ -9,7 +9,7 @@ description = "Local SQLite memory for personal AI agents with temporary overrid
 readme = "README.md"
 requires-python = ">=3.10"
 license = {file = "LICENSE"}
-keywords = ["personal-agent", "agent-memory", "agentic-memory", "llm", "long-term-memory", "context-engineering", "mcp", "sqlite", "self-hosted"]
+keywords = ["personal-agent", "agent-memory", "agentic-memory", "llm", "long-term-memory", "context-engineering", "context-management", "mcp", "mcp-server", "sqlite", "self-hosted", "task-resumption", "action-receipts", "memory-governance"]
 
 [project.optional-dependencies]
 mcp = ["mcp>=2.0,<3"]

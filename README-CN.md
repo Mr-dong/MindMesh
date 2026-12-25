@@ -12,7 +12,31 @@ MindMesh 是面向个人 AI Agent 的自托管长期记忆层。大模型助理�
 
 **安装 MCP 扩展**　从 [GitHub Release](https://github.com/Mr-dong/MindMesh/releases/tag/mcpb-v0.8.1) 下载 `mindmesh.mcpb`，对照 `SHA256SUMS` 校验后，在支持 MCPB 0.4 和 uv 的客户端打开。首次启动会从 PyPI 下载依赖。默认档案保存在本机 `~/.mindmesh/memory.sqlite3`。需要隔离工作和私人记忆时，请按[接入指南](docs/INTEGRATIONS.md)配置不同数据库。
 
-已发布的 v0.8.1 安装包尚未包含跨 Agent 记忆交接和健康报告。使用这两项功能请从当前源码运行。
+已发布的 v0.8.1 安装包尚未包含跨 Agent 记忆交接、健康报告、行动凭据和字段历史清除。使用这些功能请从当前源码运行。
+
+## 压缩后凭行动记录继续任务
+
+[Claude Code 社区议题](https://github.com/anthropics/claude-code/issues/75759)报告过上下文压缩后遗忘已执行操作的问题。宿主核实动作完成后，可在任务检查点旁记录稳定的事件 ID、简短结果和证据引用。恢复时先读取最近的行动凭据。相同内容的重试会返回原记录。凭据由宿主提供，外部动作仍需宿主核实并处理幂等。
+
+## 预览并清除指定字段历史
+
+`forget_key` 会停止召回字段并保留修订。用户要求删除存储历史时，先预览受影响的记录数量，取得明确同意后再用令牌确认。预览后记录发生变化时需要重新预览。[OpenClaw 的文档](https://github.com/openclaw/openclaw/blob/main/docs/concepts/memory-provenance.md)介绍了删除范围的重要性。MindMesh 仅清除一个档案中指定字段的记录。备份、宿主对话、其他字段和 SQLite 空闲页不在范围内。
+
+```bash
+python -m examples.memory_lifecycle
+```
+
+查看[行动凭据与历史清除指南](docs/MEMORY-LIFECYCLE.md)了解 Python、MCP、HTTP 接口及边界。第二批[100 个项目调研](docs/RESEARCH-100-2.md)记录了参考设计和选择依据。
+
+## 社区正在反馈什么
+
+| 公开反馈 | MindMesh 当前方案 |
+| --- | --- |
+| [Hermes #66025](https://github.com/NousResearch/hermes-agent/issues/66025) 报告长会话中的记忆提示可能过时 | 宿主检查指定字段是否变化并刷新缓存 |
+| [Hermes #163929](https://github.com/NousResearch/hermes-agent/issues/163929) 希望记忆提供方获得明确的轮次来源 | 宿主标注真人输入后，将观察送入待确认队列 |
+| [Hermes #161347](https://github.com/NousResearch/hermes-agent/issues/161347) 报告压缩后恢复旧任务 | 恢复时读取带版本的检查点和宿主记录的行动凭据 |
+
+这些反馈来自特定场景。宿主需要主动调用工具。欢迎参与[宿主适配与测试](CONTRIBUTING.md)，或在 [Issues](https://github.com/Mr-dong/MindMesh/issues) 提出场景。
 
 [官方 MCP 目录记录](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Mr-dong%2Fmindmesh/versions/0.8.1) · [Glama 工具清单](https://glama.ai/mcp/servers/Mr-dong/MindMesh/schema) · [OpenSSF 安全基线自评](https://www.bestpractices.dev/en/projects/18512/baseline-1)
 
