@@ -107,6 +107,21 @@ class Store:
                     version INTEGER NOT NULL, updated_at REAL NOT NULL,
                     PRIMARY KEY(namespace, agent_id, task_id))
             """)
+            # Keep only the version floor after an explicit history erasure.
+            # Recreating a key must never reuse a version seen by another client.
+            db.execute("""
+                CREATE TABLE IF NOT EXISTS key_version_floors(
+                    namespace TEXT NOT NULL, agent_id TEXT NOT NULL, key TEXT NOT NULL,
+                    version INTEGER NOT NULL, PRIMARY KEY(namespace, agent_id, key))
+            """)
+            db.execute("""
+                CREATE TABLE IF NOT EXISTS task_receipts(
+                    sequence INTEGER PRIMARY KEY AUTOINCREMENT,
+                    namespace TEXT NOT NULL, agent_id TEXT NOT NULL, task_id TEXT NOT NULL,
+                    event_id TEXT NOT NULL, action TEXT NOT NULL, evidence TEXT NOT NULL,
+                    checkpoint_version INTEGER NOT NULL, recorded_at REAL NOT NULL,
+                    UNIQUE(namespace, agent_id, task_id, event_id))
+            """)
 
     @contextmanager
     def db(self, write=False):
@@ -219,10 +234,16 @@ class Store:
     def _next_version(db, namespace, agent_id, key):
         # Never reuse a version across temporary and permanent values, even
         # when recreating a forgotten key.
+        scope = (namespace, agent_id, key)
         return db.execute("""
-            SELECT COALESCE(MAX(version), 0) + 1 FROM memories
-            WHERE namespace=? AND agent_id=? AND key=?
-        """, (namespace, agent_id, key)).fetchone()[0]
+            SELECT MAX(version) + 1 FROM (
+                SELECT COALESCE(MAX(version), 0) AS version FROM memories
+                WHERE namespace=? AND agent_id=? AND key=?
+                UNION ALL
+                SELECT COALESCE(MAX(version), 0) FROM key_version_floors
+                WHERE namespace=? AND agent_id=? AND key=?
+            )
+        """, (*scope, *scope)).fetchone()[0]
 
     def _replace(self, db, item, text, source, note, now, confidence=0.6):
         self._snapshot(db, item, "correction_before", note, now)

@@ -62,6 +62,7 @@ Add the following to the assistant's instructions. Some clients prefix tool name
 | `memory_search` | “Where did I leave the podcast?” | Search by words, keys or tags. Use `kinds=["task"]` and optional project tags. Read any time-sensitive preference again with `memory_context`. |
 | `memory_context` | Immediately before making a suggestion | `keys` are ordered. `query` searches additional unkeyed notes. `at` selects a future instant. Check `missing_keys` and `omitted_keys`. |
 | `memory_health` | The user asks to review long-term memory quality | Returns metadata and review reasons within the active profile. It never returns text or mutates memory. Ask before changing a candidate. |
+| `memory_erase_preview` / `memory_erase` | The user explicitly requests deletion of a key's stored history | Show counts from the preview, obtain approval, then send the token and `confirm=true`. A changed snapshot requires a new preview. |
 | `memory_transfer_export` / `memory_transfer_stage` | The user requests a selected memory handoff | Export keys only after permission to share. Stage one entry in the destination profile, display it, and wait for explicit approval before `memory_review`. |
 | `memory_save` | A confirmed preference or completed step | `key` identifies a field. Use `tags` for later search. Supply `expires_at` for the temporary layer. Omit `key` for a searchable note. |
 | `memory_feedback` | A known outcome or explicit correction | Send `memory_id`, `expected_version` and `outcome`. For `correction` include `corrected_text`. |
@@ -89,8 +90,12 @@ Add these instructions to the host if you use task checkpoints.
 | `task_save` | Saves the objective, confirmed progress, next step, blocker and source. Version 0 creates a task. Later writes use the last read version |
 | `task_list` | Lists active and blocked tasks by default. Pass `status="done"` to list completed tasks |
 | `task_get` | Loads one checkpoint, including its current version, by task ID |
+| `task_receipt_record` | Records a host-verified action with a stable event ID, evidence reference and checkpoint version |
+| `task_receipts` | Lists recent action receipts before resuming. Pass `next` as `before` to page backward |
 
 宿主在实际进展后调用 `task_save`。新会话用 `task_list` 找候选，用 `task_get` 确认目标、下一步和阻塞。两个会话共用一个 SQLite 文件和档案时，可恢复同一任务。宿主自行决定工具调用时机，包括是否在压缩前调用。已有的 `task.*` 记忆继续使用原有接口。
+
+After a verified action, call `task_receipt_record` with a stable event ID and a short evidence reference. Read `task_receipts` before repeating an action after compaction. The host must verify external state and use its own idempotency controls. See the [lifecycle guide](MEMORY-LIFECYCLE.md) for erasure boundaries and examples.
 
 Run `python -m examples.mcp_handoff` after installing the MCP extra to verify a checkpoint saved by one stdio process can be recovered and closed by another.
 

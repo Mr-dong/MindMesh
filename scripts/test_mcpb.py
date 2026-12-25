@@ -27,7 +27,8 @@ async def smoke():
         )
         async with Client(params) as client:
             tools = {tool.name for tool in (await client.list_tools()).tools}
-            assert {"memory_refresh", "memory_save", "task_list", "memory_transfer_export", "memory_transfer_stage"} <= tools
+            assert {"memory_refresh", "memory_save", "task_list", "memory_transfer_export", "memory_transfer_stage",
+                    "task_receipt_record", "task_receipts", "memory_erase_preview", "memory_erase"} <= tools
             saved = await client.call_tool("memory_save", {"text": "Use bullets", "key": "brief.style"})
             assert not saved.is_error, saved.content
         async with Client(params) as client:

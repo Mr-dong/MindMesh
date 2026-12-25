@@ -32,6 +32,8 @@ Every POST accepts a JSON object including `namespace` and `agent_id`. Pass both
 | `POST /v1/tasks` | List checkpoint summaries. Optional `status`, `after` and `limit`. Returns `tasks` and `next` |
 | `GET /v1/tasks/{task_id}` | Read one task checkpoint in the requested profile |
 | `POST /v1/tasks/{task_id}` | Replace a checkpoint with the expected version. See field requirements below |
+| `POST /v1/task-receipts` | Record a host-verified action with `task_id`, `event_id`, `action`, `evidence` and `expected_version` |
+| `POST /v1/task-receipts/list` | List receipts newest first with `task_id`, optional `before` and `limit` |
 | `POST /v1/feedback` | `memory_id`, `outcome`, optional `note` and `expected_version`. Corrections require `corrected_text` |
 | `POST /v1/memory-health` | Optional `max_age_days` and `limit`. Read-only review candidates for one profile, without memory text |
 | `POST /v1/transfer/export` | Explicit `keys`. Returns current selected fields in a versioned transfer packet |
@@ -40,6 +42,8 @@ Every POST accepts a JSON object including `namespace` and `agent_id`. Pass both
 | `POST /v1/memories/{id}/promote` | Requires more helpful than unhelpful votes. Optional `expected_version` and `note` |
 | `POST /v1/memories/{id}/forget` | Retire one record. Retiring an override reveals any default. Optional `expected_version` and `note` |
 | `POST /v1/forget-key` | `key` and optional `expected_version`. Retire both layers atomically. Returns a `forgotten` count |
+| `POST /v1/erasure/preview` | Preview counts and a token for one exact `key` in the profile |
+| `POST /v1/erasure/confirm` | Delete previewed rows with `key`, `token` and `confirm=true`. Changed snapshots cause a conflict |
 | `GET /v1/export?namespace=me&agent_id=personal` | Administrative export. Omitting `agent_id` exports the whole namespace, including all agents |
 
 ```bash

@@ -57,6 +57,16 @@ class MindMesh:
             "max_age_days": max_age_days, "limit": limit,
         })
 
+    def preview_erasure(self, key):
+        """Inspect counts for a key's stored history without exposing its values."""
+        return self._call("/v1/erasure/preview", {"key": key})
+
+    def erase_key(self, key, token, *, confirm=False):
+        """Delete previewed key records only after explicit confirmation."""
+        return self._call("/v1/erasure/confirm", {
+            "key": key, "token": token, "confirm": confirm,
+        })
+
     def export_transfer(self, keys):
         """Export only explicitly selected current keys for a user-approved handoff."""
         return self._call("/v1/transfer/export", {"keys": keys})
@@ -84,6 +94,19 @@ class MindMesh:
     def list_tasks(self, *, status=None, after="", limit=10):
         """List active and blocked task summaries by default."""
         return self._call("/v1/tasks", {"status": status, "after": after, "limit": limit})
+
+    def record_receipt(self, task_id, event_id, *, action, evidence, expected_version):
+        """Record a completed action with a stable ID and host-provided evidence reference."""
+        return self._call("/v1/task-receipts", {
+            "task_id": task_id, "event_id": event_id, "action": action, "evidence": evidence,
+            "expected_version": expected_version,
+        })["receipt"]
+
+    def list_receipts(self, task_id, *, before=None, limit=10):
+        """Read action receipts newest first. Pass next as before to page backward."""
+        return self._call("/v1/task-receipts/list", {
+            "task_id": task_id, "before": before, "limit": limit,
+        })
 
     def suggest(self, key, text, *, source, kind="preference", expires_at=None):
         """Queue a possible memory without adding it to active context."""

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1120" height="590" viewBox="0 0 1120 590" role="img" aria-labelledby="title desc">
   <title id="title">MindMesh · Personal Agent Memory</title>
-  <desc id="desc">Personal agents call the MCP, Python or HTTP interface. MindMesh assembles relevant context, handles temporary preferences and queues suggestions for review. Local SQLite stores scoped memories and revision history. Context and review results return to the agent.</desc>
+  <desc id="desc">Personal agents call the MCP, Python or HTTP interface. MindMesh builds context, handles temporary preferences, reviews and erasure, and records task actions. Local SQLite stores scoped memories, revisions and receipts.</desc>
   <defs>
     <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#0b1228"/><stop offset=".55" stop-color="#172342"/><stop offset="1" stop-color="#102e38"/></linearGradient>
     <linearGradient id="core" x2="1" y2="1"><stop stop-color="#293562"/><stop offset="1" stop-color="#163d50"/></linearGradient>
@@ -44,13 +44,13 @@
       <rect x="580" y="324" width="190" height="119" rx="13" fill="#21344a" stroke="#506d8f"/>
       <g font-size="16" font-weight="700" fill="#f0f5ff">
         <text x="396" y="232">Context builder</text><text x="594" y="232">Time rules</text>
-        <text x="396" y="351">Review queue</text><text x="594" y="351">Feedback</text>
+        <text x="396" y="351">Review &amp; erase</text><text x="594" y="351">Feedback &amp; tasks</text>
       </g>
       <g font-size="13" fill="#b8c9e2">
         <text x="396" y="256">Keys + relevant notes</text><text x="396" y="277">Character budget</text>
         <text x="594" y="256">Default + override</text><text x="594" y="277">Expiry at query time</text>
-        <text x="396" y="375">Suggest → confirm</text><text x="396" y="396">Or dismiss</text><text x="396" y="419" fill="#c4b5fd">No silent promotion</text>
-        <text x="594" y="375">Useful / correction</text><text x="594" y="396">Version checks</text><text x="594" y="419" fill="#99e7df">Auditable changes</text>
+        <text x="396" y="375">Suggest → confirm</text><text x="396" y="396">Preview → erase</text><text x="396" y="419" fill="#c4b5fd">Explicit consent</text>
+        <text x="594" y="375">Version checks</text><text x="594" y="396">Action receipts</text><text x="594" y="419" fill="#99e7df">Resume with evidence</text>
       </g>
     </g>
     <rect x="836" y="132" width="252" height="328" rx="20" fill="#17303d" stroke="#356675"/>
@@ -59,10 +59,11 @@
     <g font-size="14" fill="#b4d8de">
       <text x="855" y="245">Scoped memory records</text><text x="855" y="270">Defaults &amp; overrides</text>
       <text x="855" y="295">Pending suggestions</text><text x="855" y="320">Revision snapshots</text>
+      <text x="855" y="345">Tasks &amp; action receipts</text>
     </g>
-    <path d="M855 339 H1069" stroke="#356675"/>
-    <text x="855" y="365" fill="#99e7df" font-size="13" font-weight="700">DATA CONTROL</text>
-    <text x="855" y="389" fill="#b4d8de" font-size="13">Inspect · export · forget</text>
+    <path d="M855 361 H1069" stroke="#356675"/>
+    <text x="855" y="385" fill="#99e7df" font-size="13" font-weight="700">DATA CONTROL</text>
+    <text x="855" y="411" fill="#b4d8de" font-size="13">Inspect · export · erase</text>
     <text x="855" y="432" fill="#9ebbc8" font-size="12">Plaintext file · local trust</text>
     <g fill="none" stroke-width="2.5">
       <path d="M269 255 H357" stroke="#5eead4" marker-end="url(#arrow)"/>
