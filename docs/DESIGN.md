@@ -28,7 +28,7 @@ Every POST accepts a JSON object including `namespace` and `agent_id`. Pass both
 | `POST /v1/suggestions` | Optional `limit` (1–100). List pending suggestions for the profile |
 | `POST /v1/review` | `id` and `decision` (`accept` or `dismiss`). Acceptance checks the captured target version atomically |
 | `POST /v1/context` | Up to 20 ordered `keys` and/or `query`. Optional `at`, `limit` and `max_chars`. Returns memories, used_chars, missing_keys and omitted_keys |
-| `POST /v1/recall` | `query` over effective text, keys and tags. Optional `limit`, `max_chars`, `kinds` and `tags`. Returns `memories` |
+| `POST /v1/recall` | `query` over effective text, keys and tags. Optional `limit`, `max_chars`, `kinds` and `tags`. Returns `memories` and `retrieval` mode metadata |
 | `POST /v1/tasks` | List checkpoint summaries. Optional `status`, `after` and `limit`. Returns `tasks` and `next` |
 | `GET /v1/tasks/{task_id}` | Read one task checkpoint in the requested profile |
 | `POST /v1/tasks/{task_id}` | Replace a checkpoint with the expected version. See field requirements below |
@@ -90,7 +90,9 @@ A version identifies text and its deadline. Feedback votes and usage counters do
 
 Requested keys come first in caller order. Values that cannot fit are skipped whole. Resolve `omitted_keys` with a narrower request or a larger budget. Ask the user for necessary `missing_keys`. The optional context query searches unkeyed notes only. Free-text recall also searches visible keyed values. Revisions and pending suggestions stay outside both retrieval paths.
 
-Search requires lexical overlap with the text, key or a tag. It normalizes Unicode width and case, matches words and Chinese characters, and gives adjacent Chinese character pairs more weight. The lexical score is the better of the text match and the strongest label match scaled by 0.8. The base score combines this signal (72%), confidence (18%) and freshness (10%, exponential decay over 180 days). Multiply by `1 + 0.15 × (helpful − unhelpful) / (helpful + unhelpful + 2)` and cap at 1. Feedback adjusts matching memories. Exact key lookup follows the current time rules. Retrieval scans eligible records in one profile and runs without embeddings.
+Default search requires lexical overlap with the text, key or a tag. It normalizes Unicode width and case, matches words and Chinese characters, and gives adjacent Chinese character pairs more weight. The lexical score is the better of the text match and the strongest label match scaled by 0.8. The base score combines this signal (72%), confidence (18%) and freshness (10%, exponential decay over 180 days). Multiply by `1 + 0.15 × (helpful − unhelpful) / (helpful + unhelpful + 2)` and cap at 1. Feedback adjusts matching memories. Exact key lookup follows the current time rules.
+
+With a configured local Ollama model, recall also uses normalized cosine similarity. Similarity above 0.45 is scaled to the range 0–1 and combined with the lexical score at weights 55% and 45%. The service caches vectors per model and memory, invalidates them on updates and removes them on erasure. It reports partial indexing or lexical fallback in `retrieval`. See the [semantic retrieval guide](SEMANTIC-RETRIEVAL.md) for setup and limits.
 
 Pass `kinds` to match any of the given stored types. Pass `tags` to require every given tag after width and case normalization. Kind names match exactly. Empty lists leave those filters open. MCP exposes this path as `memory_search`. The query is still required with filters.
 

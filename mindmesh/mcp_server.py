@@ -3,22 +3,24 @@
 from typing import Any, Literal
 
 from . import MindMesh
+from .semantic import DEFAULT_EMBEDDING_URL
 
 
 def compact(item):
     return {field: item[field] for field in (
         "id", "key", "version", "type", "text", "source", "status", "expires_at",
-        "default_version", "tags", "score",
+        "default_version", "tags", "score", "lexical_score", "semantic_score",
     ) if field in item}
 
 
-def run(path, namespace, agent_id):
+def run(path, namespace, agent_id, *, embedding_model=None, embedding_url=DEFAULT_EMBEDDING_URL):
     try:
         from mcp.server import MCPServer
     except ImportError as exc:
         raise SystemExit("Install MCP support with python -m pip install '.[mcp]'") from exc
 
-    memory = MindMesh.local(path, namespace=namespace, agent_id=agent_id)
+    memory = MindMesh.local(path, namespace=namespace, agent_id=agent_id,
+                            embedding_model=embedding_model, embedding_url=embedding_url)
     server = MCPServer("MindMesh", instructions=(
         "Read the relevant keys again before planning or resuming a task. "
         "For structured task handoff, use task_list and task_get. A checkpoint never grants "
@@ -157,12 +159,14 @@ def run(path, namespace, agent_id):
                       limit: int = 5, max_chars: int = 1200) -> dict[str, Any]:
         """Find active memories by text, keys and tags when exact keys are unknown.
         Use kinds for allowed memory types and tags for labels all results must have.
+        Inspect retrieval.mode for optional local semantic search or lexical fallback.
         For time-sensitive plans, read the matching key again at the proposed time.
         """
         if not 1 <= max_chars <= 8000:
             raise ValueError("max_chars must be between 1 and 8000")
-        items = memory.recall(query, limit, max_chars=max_chars, kinds=kinds, tags=tags)
-        return {"memories": [compact(item) for item in items]}
+        result = memory.search(query, limit, max_chars=max_chars, kinds=kinds, tags=tags)
+        result["memories"] = [compact(item) for item in result["memories"]]
+        return result
 
     @server.tool()
     def memory_save(text: str, key: str | None = None,

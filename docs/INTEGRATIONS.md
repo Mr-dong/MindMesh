@@ -2,6 +2,8 @@
 
 [English overview](../README.md) · [中文介绍](../README-CN.md) · [API](DESIGN.md)
 
+For optional local semantic retrieval, add `--embedding-model bge-m3` to the config command after installing the model in Ollama. The generated server entry passes the setting to the MCP process. Run `python -m mindmesh doctor` with the same database, namespace and model to check connectivity. See the [semantic retrieval guide](SEMANTIC-RETRIEVAL.md) for indexing, privacy and evaluation.
+
 ## Refresh a cached context
 
 At the start of each turn, call `memory_refresh` with the exact keys used in the cached block and the last token. Omit the token on the first call. If `changed` is true, replace the entire block with `context`, including handling `missing_keys` and `omitted_keys`. Save the new token. If false, `context` is null and the cached block can be retained. Keep tokens separate by profile and key list.

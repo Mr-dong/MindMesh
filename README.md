@@ -12,9 +12,38 @@ MindMesh is a self-hosted long-term memory layer for personal AI agents. It give
 
 For context engineering, read confirmed constraints by key, find relevant past work by text or label, and pass only the memory that fits your context budget. The assistant can propose new memories for user review.
 
+## Quick start
+
+From a fresh checkout with Python 3.10 or newer, create a private profile and print a host configuration.
+
+```bash
+git clone https://github.com/Mr-dong/MindMesh.git
+cd MindMesh
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install '.[mcp]'
+python -m mindmesh init --db "$HOME/.mindmesh/personal.sqlite3"
+python -m mindmesh doctor --db "$HOME/.mindmesh/personal.sqlite3" --namespace personal
+python -m mindmesh config openclaw --db "$HOME/.mindmesh/personal.sqlite3" --namespace personal
+```
+
+Merge the printed entry into OpenClaw's configuration and probe it with `openclaw mcp doctor mindmesh --probe`. For Hermes, use `config hermes`. Windows activation and host instructions are in the [integration guide](docs/INTEGRATIONS.md).
+
+## Optional local semantic search
+
+Find a related memory even when the user changes their wording. With a trusted local [Ollama](https://docs.ollama.com/) service and an installed embedding model, enable hybrid lexical and vector retrieval.
+
+```bash
+ollama pull bge-m3
+python -m mindmesh config openclaw --db "$HOME/.mindmesh/personal.sqlite3" --namespace personal --embedding-model bge-m3
+python -m examples.retrieval_benchmark --k 3 --model bge-m3
+```
+
+The search result reports `hybrid`, `hybrid_partial` or a lexical fallback. The default needs no model. Queries and indexed text go to the configured local service. See [setup, privacy, indexing and reproducible evaluation](docs/SEMANTIC-RETRIEVAL.md) for details.
+
 **Install the MCP extension** from the [GitHub release](https://github.com/Mr-dong/MindMesh/releases/tag/mcpb-v0.8.1). Verify `mindmesh.mcpb` against `SHA256SUMS` and open it in a client that supports MCPB 0.4 and uv. First launch downloads dependencies from PyPI. The default profile uses `~/.mindmesh/memory.sqlite3`. For separate work and personal databases, follow the [stdio setup guide](docs/INTEGRATIONS.md).
 
-The published v0.8.1 bundle predates selected memory transfer, health reports, action receipts and key erasure. Use the current source branch for those tools.
+The published v0.8.1 bundle predates semantic search, setup diagnostics, selected memory transfer, health reports, action receipts and key erasure. Use the current source branch for those features.
 
 ## Resume with action receipts
 
@@ -206,7 +235,7 @@ For HTTP, run `python -m mindmesh serve --db ./private.sqlite3` and use `MindMes
 
 ## Scope and privacy
 
-This early release uses lexical matching and explicit tool calls. Your agent interprets the user's language, supplies the timezone and talks to calendars or other services. MindMesh does not book events, wake up on its own, train model weights or parse your entire chat history.
+MindMesh uses lexical matching by default and can opt in to local semantic retrieval. Your agent interprets the user's language, supplies the timezone and talks to calendars or other services. MindMesh does not book events, wake up on its own, train model weights or parse your entire chat history.
 
 Use one private profile per trust boundary. Namespaces select data and provide no authentication. Keep the HTTP server on loopback. The SQLite file contains plaintext history. Expiry and forgetting remove items from active recall while retaining the audit trail. [Storage and migration details](docs/DESIGN.md)
 
