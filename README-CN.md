@@ -10,9 +10,38 @@ MindMesh 是面向个人 AI Agent 的自托管长期记忆层。大模型助理�
 
 做上下文工程（Context Engineering）时，可以按键读取已确认的条件，按正文或标签查找相关经验，再按预算把需要的记忆交给模型。助理也可以提出记忆建议，交给用户确认。
 
+## 快速开始
+
+准备 Python 3.10+，从源码创建独立环境和私人数据库。
+
+```bash
+git clone https://github.com/Mr-dong/MindMesh.git
+cd MindMesh
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install '.[mcp]'
+python -m mindmesh init --db "$HOME/.mindmesh/personal.sqlite3"
+python -m mindmesh doctor --db "$HOME/.mindmesh/personal.sqlite3" --namespace personal
+python -m mindmesh config openclaw --db "$HOME/.mindmesh/personal.sqlite3" --namespace personal
+```
+
+将输出的条目合并到 OpenClaw 配置，再运行 `openclaw mcp doctor mindmesh --probe`。Hermes 使用 `config hermes`。Windows 激活方式见[接入指南](docs/INTEGRATIONS.md)。
+
+## 可选的本地语义检索
+
+用户换一种说法时，混合检索可以结合词项和语义向量查找相关记忆。启用前请安装并启动可信的本地 [Ollama](https://docs.ollama.com/) 服务。
+
+```bash
+ollama pull bge-m3
+python -m mindmesh config openclaw --db "$HOME/.mindmesh/personal.sqlite3" --namespace personal --embedding-model bge-m3
+python -m examples.retrieval_benchmark --k 3 --model bge-m3
+```
+
+默认无需模型。启用后，查询和待索引记忆会发送给所配置的本地服务。搜索结果会说明当前使用混合检索、部分索引或词项回退。索引、隐私边界和可复现评测见[语义检索指南](docs/SEMANTIC-RETRIEVAL.md)。
+
 **安装 MCP 扩展**　从 [GitHub Release](https://github.com/Mr-dong/MindMesh/releases/tag/mcpb-v0.8.1) 下载 `mindmesh.mcpb`，对照 `SHA256SUMS` 校验后，在支持 MCPB 0.4 和 uv 的客户端打开。首次启动会从 PyPI 下载依赖。默认档案保存在本机 `~/.mindmesh/memory.sqlite3`。需要隔离工作和私人记忆时，请按[接入指南](docs/INTEGRATIONS.md)配置不同数据库。
 
-已发布的 v0.8.1 安装包尚未包含跨 Agent 记忆交接、健康报告、行动凭据和字段历史清除。使用这些功能请从当前源码运行。
+已发布的 v0.8.1 安装包尚未包含语义检索、接入诊断、跨 Agent 记忆交接、健康报告、行动凭据和字段历史清除。使用这些功能请从当前源码运行。
 
 ## 压缩后凭行动记录继续任务
 
@@ -198,13 +227,13 @@ print(memory.context([key], at=midnight.isoformat())["memories"][0]["text"])  # 
 
 <p align="center"><img src="docs/memory-lifecycle.svg" alt="记录候选记忆、跨任务调用、反馈、晋升和修订追踪" width="940" /></p>
 
-- 有用或无用的反馈会影响匹配笔记的排序，影响幅度最多为基础得分的 15%。没有共同词项的记忆不会仅凭反馈入选。
+- 有用或无用的反馈会影响词项匹配的排序，影响幅度最多为基础得分的 15%。仅有反馈不能让无关记忆入选。启用本地语义检索时，向量相似度也可提供匹配信号。
 - 纠正内容会保存前后快照，清空旧反馈并重新进入待验证状态。需要恢复旧文本时，可从[修订历史](docs/DESIGN.md#feedback-and-recovery)取出旧值，作为新修正写入。
 - 有用票数多于无用票数，才能将候选记忆标为已验证。后续负反馈让这个条件失效时，记忆会重新进入待验证状态。
 
 ## 当前能力与隐私
 
-MindMesh 目前是早期基础版本。宿主 Agent 负责理解自然语言、判断哪些内容值得记住、提供时区和调用日历。MindMesh 按调用读写记忆，使用词项匹配，不会自行安排会议、主动唤醒、训练模型或读取整段聊天记录。待确认队列需要宿主主动提交和展示。
+MindMesh 默认使用词项匹配，也可按需启用本地语义检索。宿主 Agent 负责理解自然语言、判断哪些内容值得记住、提供时区和调用日历。MindMesh 按调用读写记忆，不会自行安排会议、主动唤醒、训练模型或读取整段聊天记录。待确认队列需要宿主主动提交和展示。
 
 不同用户、工作与私人场景建议使用独立档案。命名空间用于区分数据，服务没有身份认证。HTTP 默认只监听本机。SQLite 明文保存数据，过期和遗忘会让记忆退出召回，磁盘上的修订历史仍会保留。[存储与升级说明](docs/DESIGN.md)
 

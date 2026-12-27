@@ -29,7 +29,7 @@ preview = memory.preview_erasure("writing.style")
 result = memory.erase_key("writing.style", preview["token"], confirm=True)
 ```
 
-The transaction deletes matching memory rows, their revisions and related suggestions, including reviewed suggestions and temporary or forgotten values. If the selected records change after preview, confirmation fails and a new preview is required. The key and a version floor remain in the database so later writes cannot reuse old versions. A missing key is a no-op.
+The transaction deletes matching memory rows, their revisions and related suggestions, including reviewed suggestions and temporary or forgotten values. Derived embedding vectors are removed with their memory rows. If the selected records change after preview, confirmation fails and a new preview is required. The key and a version floor remain in the database so later writes cannot reuse old versions. A missing key is a no-op.
 
 This is logical deletion from the selected MindMesh tables. It does not securely wipe SQLite pages, WAL files, backups, exports, other profiles, unkeyed notes, task checkpoints, action receipts or host transcripts. Text copied into another key is outside the selection. The host must stop re-ingestion if the user requires it. There is no restore operation for erased rows. The token detects changes and is not an authentication credential.
 

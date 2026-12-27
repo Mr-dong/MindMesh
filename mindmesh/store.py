@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import os
 import sqlite3
 import time
 import uuid
@@ -52,12 +53,19 @@ def public_item(item):
 
 
 class Store:
-    def __init__(self, path="mindmesh.sqlite3", *, clock=time.time):
+    def __init__(self, path="mindmesh.sqlite3", *, clock=time.time, embedder=None):
         self.clock = clock
+        self.embedder = embedder
         self.path = str(path)
         if self.path == ":memory:":
             raise ValueError("use a file path so memory survives between connections")
-        Path(self.path).parent.mkdir(parents=True, exist_ok=True)
+        Path(self.path).parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        try:
+            fd = os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+        except FileExistsError:
+            pass
+        else:
+            os.close(fd)
         with self.db(write=True) as db:
             db.execute("""
                 CREATE TABLE IF NOT EXISTS memories(
@@ -122,11 +130,18 @@ class Store:
                     checkpoint_version INTEGER NOT NULL, recorded_at REAL NOT NULL,
                     UNIQUE(namespace, agent_id, task_id, event_id))
             """)
+            db.execute("""
+                CREATE TABLE IF NOT EXISTS memory_embeddings(
+                    memory_id TEXT NOT NULL REFERENCES memories(id) ON DELETE CASCADE,
+                    model_id TEXT NOT NULL, text_hash TEXT NOT NULL, vector TEXT NOT NULL,
+                    PRIMARY KEY(memory_id, model_id))
+            """)
 
     @contextmanager
     def db(self, write=False):
         with closing(sqlite3.connect(self.path)) as db:
             db.row_factory = sqlite3.Row
+            db.execute("PRAGMA foreign_keys=ON")
             with db:
                 if write:
                     # Serialize the read, version check, mutation and audit entry.
@@ -207,6 +222,8 @@ class Store:
         )
 
     def _save(self, db, item, action, note, now):
+        # Derived vectors may contain information from an earlier value.
+        db.execute("DELETE FROM memory_embeddings WHERE memory_id=?", (item["id"],))
         # An unhelpful vote must not make an old note look newly observed.
         if action != "feedback":
             item["updated_at"] = now

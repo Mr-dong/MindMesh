@@ -6,6 +6,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 from .erasure import erase_key, preview_erasure
 from .health import memory_health
 from .receipts import list_receipts, record_receipt
+from .semantic import search
 from .transfer import export_packet, stage_packet
 
 
@@ -146,10 +147,10 @@ def request(store, method, path, data=None):
                 raise ValueError("query must be a string")
             return store.context(ns, agent, data.get("keys", []), query, limit, budget, data.get("at"))
         query = require_text(data, "query")
-        return {"memories": store.recall(
-            ns, agent, query, limit, max_chars=budget,
+        return search(
+            store, ns, agent, query, limit, max_chars=budget,
             kinds=recall_filter(data, "kinds"), tags=recall_filter(data, "tags"),
-        )}
+        )
 
     if url.path == "/v1/context-if-changed":
         return store.context_if_changed(ns, agent, data.get("keys"), data.get("token"),

@@ -7,6 +7,7 @@ from urllib.request import Request, urlopen
 from .api import request
 from .store import Store, VersionConflict
 from .health import memory_health
+from .semantic import DEFAULT_EMBEDDING_URL, make_embedder
 
 __all__ = ["MindMesh", "VersionConflict"]
 
@@ -20,10 +21,17 @@ class MindMesh:
         self._store = None
 
     @classmethod
-    def local(cls, path, *, namespace="default", agent_id="agent", clock=None):
+    def local(cls, path, *, namespace="default", agent_id="agent", clock=None,
+              embedding_model=None, embedding_url=DEFAULT_EMBEDDING_URL, embedder=None):
         """Use a SQLite file in this process. A demo can supply a simulated clock."""
         client = cls(namespace=namespace, agent_id=agent_id)
-        client._store = Store(path) if clock is None else Store(path, clock=clock)
+        if embedder is not None and embedding_model is not None:
+            raise ValueError("provide either embedder or embedding_model")
+        provider = embedder if embedder is not None else make_embedder(embedding_model, embedding_url)
+        options = {"embedder": provider}
+        if clock is not None:
+            options["clock"] = clock
+        client._store = Store(path, **options)
         return client
 
     def _call(self, path, payload=None):
@@ -141,12 +149,16 @@ class MindMesh:
             "keys": keys, "token": token, "limit": limit, "max_chars": max_chars,
         })
 
-    def recall(self, query, limit=5, *, max_chars=None, kinds=None, tags=None):
-        """Find active memories by text or labels, with optional type and tag filters."""
+    def search(self, query, limit=5, *, max_chars=None, kinds=None, tags=None):
+        """Return matching memories and retrieval mode diagnostics."""
         return self._call("/v1/recall", {
             "query": query, "limit": limit, "max_chars": max_chars,
             "kinds": [] if kinds is None else kinds, "tags": [] if tags is None else tags,
-        })["memories"]
+        })
+
+    def recall(self, query, limit=5, *, max_chars=None, kinds=None, tags=None):
+        """Find active memories, returning only the ranked results."""
+        return self.search(query, limit, max_chars=max_chars, kinds=kinds, tags=tags)["memories"]
 
     def feedback(self, memory_id, outcome, note="", corrected_text=None, *, expected_version=None):
         return self._call("/v1/feedback", {

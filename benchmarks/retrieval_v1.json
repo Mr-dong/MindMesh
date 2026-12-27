@@ -1,0 +1,172 @@
+{
+  "name": "mindmesh-personal-retrieval-v1",
+  "description": "Synthetic personal-agent memories and single-answer retrieval queries. No user data.",
+  "memories": [
+    {
+      "key": "meeting.earliest",
+      "text": "I prefer weekday meetings to start after 10 am.",
+      "queries": [
+        "When is the earliest time for a workday catch-up?",
+        "工作日约会议最早几点？"
+      ]
+    },
+    {
+      "key": "writing.style",
+      "text": "For updates, use short paragraphs and a one-sentence summary.",
+      "queries": [
+        "How should the assistant format my status update?",
+        "汇报时我喜欢什么排版？"
+      ]
+    },
+    {
+      "key": "travel.commute",
+      "text": "I take the train to the office and avoid taxis when possible.",
+      "queries": [
+        "How do I usually get to work?",
+        "通勤我一般坐什么？"
+      ]
+    },
+    {
+      "key": "calendar.friday",
+      "text": "Keep Friday afternoons free for focused work.",
+      "queries": [
+        "Which part of Friday should stay open?",
+        "周五什么时候不要安排会议？"
+      ]
+    },
+    {
+      "key": "food.breakfast",
+      "text": "I usually have oatmeal and fruit for breakfast.",
+      "queries": [
+        "What do I normally eat in the morning?",
+        "我早餐一般吃什么？"
+      ]
+    },
+    {
+      "key": "reading.format",
+      "text": "I prefer paper books for long novels.",
+      "queries": [
+        "Which format do I like for lengthy fiction?",
+        "长篇小说我喜欢看纸质还是电子版？"
+      ]
+    },
+    {
+      "key": "project.podcast",
+      "text": "The podcast interview draft is waiting for guest approval.",
+      "queries": [
+        "What is blocking the interview episode?",
+        "播客采访目前卡在哪里？"
+      ]
+    },
+    {
+      "key": "notifications.quiet",
+      "text": "Mute non-urgent notifications from 9 pm to 8 am.",
+      "queries": [
+        "When should low-priority alerts be silent?",
+        "晚上几点开始静音？"
+      ]
+    },
+    {
+      "key": "home.groceries",
+      "text": "Buy vegetables at the Saturday market.",
+      "queries": [
+        "Where and when do I buy produce?",
+        "我周末在哪里买菜？"
+      ]
+    },
+    {
+      "key": "exercise.walk",
+      "text": "I like a thirty-minute walk after lunch.",
+      "queries": [
+        "What activity do I enjoy after the midday meal?",
+        "午饭后我喜欢做什么运动？"
+      ]
+    },
+    {
+      "key": "language.study",
+      "text": "I practice Spanish with flashcards on Tuesday evenings.",
+      "queries": [
+        "When do I study Spanish?",
+        "周二晚上我安排了什么学习？"
+      ]
+    },
+    {
+      "key": "travel.seat",
+      "text": "Choose an aisle seat for long flights.",
+      "queries": [
+        "What seat should I choose on a long-haul plane?",
+        "长途航班我偏好哪个座位？"
+      ]
+    },
+    {
+      "key": "briefing.format",
+      "text": "Daily briefings should have three bullets and one next step.",
+      "queries": [
+        "How should my morning briefing be structured?",
+        "每日简报要写几条？"
+      ]
+    },
+    {
+      "key": "project.garden",
+      "text": "The balcony herb plan is waiting for the soil delivery.",
+      "queries": [
+        "What are we waiting for before planting herbs?",
+        "阳台种香草还缺什么？"
+      ]
+    },
+    {
+      "key": "coffee.order",
+      "text": "I order decaf coffee in the afternoon.",
+      "queries": [
+        "What coffee do I prefer after lunch?",
+        "下午我喝什么咖啡？"
+      ]
+    },
+    {
+      "key": "backup.schedule",
+      "text": "Back up personal photos to the external drive on Sundays.",
+      "queries": [
+        "When do I copy my pictures to the drive?",
+        "照片备份安排在星期几？"
+      ]
+    },
+    {
+      "key": "music.volume",
+      "text": "Keep background music quiet while I write.",
+      "queries": [
+        "What volume should music be during writing?",
+        "写作时背景音乐要多大声？"
+      ]
+    },
+    {
+      "key": "shopping.returns",
+      "text": "Keep online purchase receipts until the return window closes.",
+      "queries": [
+        "How long should I retain shopping receipts?",
+        "网购小票要留多久？"
+      ]
+    },
+    {
+      "key": "meeting.notes",
+      "text": "After meetings, send me a concise list of decisions and owners.",
+      "queries": [
+        "What should a meeting recap include?",
+        "会议纪要需要记录哪些内容？"
+      ]
+    },
+    {
+      "key": "calendar.monday",
+      "text": "Monday mornings are reserved for planning the week.",
+      "queries": [
+        "What do I reserve Monday mornings for?",
+        "周一上午通常留给什么？"
+      ]
+    }
+  ],
+  "unanswerable": [
+    "What is my passport number?",
+    "我家门禁密码是什么？",
+    "What was my first pet's name?",
+    "我最喜欢哪一支足球队？"
+  ]
+}
