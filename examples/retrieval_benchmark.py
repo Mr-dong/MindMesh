@@ -14,10 +14,23 @@ DATASET = Path(__file__).resolve().parents[1] / "benchmarks" / "retrieval_v1.jso
 
 def evaluate(memory, dataset, k, expected_mode, details=False):
     hits, reciprocal, negatives, rejected, elapsed = 0, 0.0, 0, 0, 0.0
-    failures, cases = [], []
-    queries = [(query, item["key"]) for item in dataset["memories"] for query in item["queries"]]
-    queries.extend((query, None) for query in dataset["unanswerable"])
-    for query, expected in queries:
+    failures, cases, cohorts = [], [], {}
+    memory_language = dataset.get("memory_language")
+    query_languages = dataset.get("query_languages")
+    if (memory_language is None) != (query_languages is None):
+        raise ValueError("provide both memory_language and query_languages")
+    queries = []
+    for item in dataset["memories"]:
+        if query_languages is not None:
+            if len(query_languages) != len(item["queries"]):
+                raise ValueError("query_languages must align with each memory's queries")
+            groups = [f"{language}_to_{memory_language}" for language in query_languages]
+        else:
+            groups = ["answerable"] * len(item["queries"])
+        queries.extend((query, item["key"], group)
+                       for query, group in zip(item["queries"], groups))
+    queries.extend((query, None, "unanswerable") for query in dataset["unanswerable"])
+    for query, expected, group in queries:
         start = time.perf_counter()
         result = memory.search(query, limit=k)
         elapsed += time.perf_counter() - start
@@ -26,21 +39,38 @@ def evaluate(memory, dataset, k, expected_mode, details=False):
             raise EmbeddingError(f"expected {expected_mode} retrieval, got {mode}")
         keys = [row["key"] for row in result["memories"]]
         rank = keys.index(expected) + 1 if expected is not None and expected in keys else 0
+        stats = cohorts.setdefault(group, {"queries": 0, "hits": 0, "reciprocal": 0.0})
+        stats["queries"] += 1
         if expected is None:
             negatives += 1
             rejected += not keys
+            stats["hits"] += not keys
         elif rank:
             hits += 1
             reciprocal += 1 / rank
+            stats["hits"] += 1
+            stats["reciprocal"] += 1 / rank
         if (expected is None and keys) or (expected is not None and not rank):
             failures.append({"query": query, "expected": expected, "returned": keys})
         if details:
-            cases.append({"query": query, "expected": expected, "returned": keys})
+            cases.append({"query": query, "expected": expected, "returned": keys, "cohort": group})
     positives = len(queries) - negatives
+    breakdown = {}
+    for group, stats in cohorts.items():
+        count, correct = stats["queries"], stats["hits"]
+        if group == "unanswerable":
+            breakdown[group] = {"queries": count, "rejected": correct,
+                                "negative_rejection_rate": correct / count}
+        else:
+            breakdown[group] = {"queries": count, "hits": correct,
+                                f"recall@{k}": correct / count,
+                                f"mrr@{k}": stats["reciprocal"] / count}
     report = {"queries": len(queries), "positive_queries": positives, "negative_queries": negatives,
-              f"recall@{k}": hits / positives, f"mrr@{k}": reciprocal / positives,
-              "negative_rejection_rate": rejected / negatives,
-              "mean_query_ms": round(1000 * elapsed / len(queries), 2), "failures": failures}
+              f"recall@{k}": hits / positives if positives else None,
+              f"mrr@{k}": reciprocal / positives if positives else None,
+              "negative_rejection_rate": rejected / negatives if negatives else None,
+              "mean_query_ms": round(1000 * elapsed / len(queries), 2) if queries else None,
+              "failures": failures, "cohorts": breakdown}
     if details:
         report["cases"] = cases
     return report

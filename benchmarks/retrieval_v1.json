@@ -1,6 +1,8 @@
 {
   "name": "mindmesh-personal-retrieval-v1",
   "description": "Synthetic personal-agent memories and single-answer retrieval queries. No user data.",
+  "memory_language": "en",
+  "query_languages": ["en", "zh"],
   "memories": [
     {
       "key": "meeting.earliest",

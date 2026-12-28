@@ -52,7 +52,7 @@ python -m examples.retrieval_benchmark --k 3
 python -m examples.retrieval_benchmark --k 3 --model bge-m3 --details
 ```
 
-The first command runs the lexical baseline without a model. The second compares it with the configured local model using the same synthetic English and Chinese queries in [retrieval_v1.json](../benchmarks/retrieval_v1.json). Reports include recall at k, mean reciprocal rank at k, rejection of four unanswerable queries, latency and failures. A model failure stops the comparison. This small single-answer dataset is a smoke benchmark and does not establish general superiority over other memory systems.
+The first command runs the lexical baseline without a model. The second compares it with the configured local model using the same synthetic English and Chinese queries in [retrieval_v1.json](../benchmarks/retrieval_v1.json). Reports include aggregate recall and mean reciprocal rank at k, rejection of four unanswerable queries, latency and failures. The `cohorts` breakdown gives raw hit counts and rates for English-to-English and Chinese-to-English queries separately, plus the unanswered-query rejection count. All 20 stored memories are English, so the Chinese cohort measures cross-language retrieval, not native Chinese paraphrase retrieval. `--details` identifies each query's cohort. Equal-score cutoff ties may vary across fresh runs because stored IDs are random. A model failure stops the comparison. This small single-answer dataset is a smoke benchmark and does not establish general superiority over other memory systems.
 
 ## 中文说明
 
@@ -62,4 +62,4 @@ The first command runs the lexical baseline without a model. The second compares
 
 嵌入客户端只连接 HTTP 回环地址。查询和每条记忆前 8,000 个字符会发送给所配置的 Ollama 服务，请确认服务及模型可信且不会转发数据。向量与正文一起明文保存在 SQLite。修改记忆会清除旧向量，清除字段历史时也会删除对应向量。备份副本仍需单独处理。
 
-评测使用虚构的中英文个人助理数据，输出召回率、平均倒数排名、无答案拒绝率和耗时。它适合检查改动和比较本地配置，不能证明项目在所有场景中领先。没有安装模型时可先运行词项基线。
+评测使用虚构的个人助理数据，20 条记忆均为英文。除总体召回率、平均倒数排名、无答案拒绝率和耗时外，`cohorts` 分别统计英查英、中查英和无答案查询的命中或拒绝数量及比率；中查英不代表中文记忆的同语改写检索。`--details` 标记每条查询的分组。若分数相同，随机 ID 可能使截断位置的排名略有变化。它适合检查改动和比较本地配置，不能证明项目在所有场景中领先。没有安装模型时可先运行词项基线。
