@@ -288,6 +288,22 @@ class SemanticTests(unittest.TestCase):
         self.assertEqual(report["results"]["hybrid"]["queries"], 44)
         self.assertIn("cases", report["results"]["hybrid"])
         self.assertTrue(0 <= report["results"]["hybrid"]["recall@3"] <= 1)
+        for mode in ("lexical", "hybrid"):
+            result = report["results"][mode]
+            cohorts = result["cohorts"]
+            self.assertEqual({name: row["queries"] for name, row in cohorts.items()},
+                             {"en_to_en": 20, "zh_to_en": 20, "unanswerable": 4})
+            for name in ("en_to_en", "zh_to_en"):
+                cases = [case for case in result["cases"] if case["cohort"] == name]
+                ranks = [case["returned"].index(case["expected"]) + 1
+                         for case in cases if case["expected"] in case["returned"]]
+                self.assertEqual(cohorts[name]["hits"], len(ranks))
+                self.assertAlmostEqual(cohorts[name]["mrr@3"], sum(1 / rank for rank in ranks) / 20)
+            self.assertAlmostEqual(result["recall@3"],
+                                   (cohorts["en_to_en"]["hits"] + cohorts["zh_to_en"]["hits"]) / 40)
+            self.assertEqual(result["negative_rejection_rate"],
+                             cohorts["unanswerable"]["rejected"] / 4)
+        self.assertEqual(report["results"]["lexical"]["cohorts"]["zh_to_en"]["hits"], 0)
         with self.assertRaises(ValueError):
             run_benchmark(k=0)
         self.provider.failure = True
