@@ -2,6 +2,8 @@
 
 [English guide](#english) · [中文指南](#中文指南) · [Integration details](INTEGRATIONS.md)
 
+For CLI, Agent Skill, function calling, Python and HTTP, see [all connection methods](CONNECT-METHODS.md). 其他接入方式见[多种接入方式](CONNECT-METHODS.md)。
+
 ## English
 
 Copy this sentence into the agent you want to connect:

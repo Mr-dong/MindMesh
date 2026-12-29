@@ -53,12 +53,17 @@ def public_item(item):
 
 
 class Store:
-    def __init__(self, path="mindmesh.sqlite3", *, clock=time.time, embedder=None):
+    def __init__(self, path="mindmesh.sqlite3", *, clock=time.time, embedder=None, read_only=False):
         self.clock = clock
         self.embedder = embedder
-        self.path = str(path)
+        self.read_only = read_only
+        self.path = str(Path(path).expanduser().resolve()) if read_only else str(path)
         if self.path == ":memory:":
             raise ValueError("use a file path so memory survives between connections")
+        if read_only:
+            if not Path(self.path).is_file():
+                raise FileNotFoundError("database does not exist; run mindmesh init first")
+            return
         Path(self.path).parent.mkdir(mode=0o700, parents=True, exist_ok=True)
         try:
             fd = os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
@@ -139,7 +144,10 @@ class Store:
 
     @contextmanager
     def db(self, write=False):
-        with closing(sqlite3.connect(self.path)) as db:
+        if write and self.read_only:
+            raise PermissionError("database opened read-only")
+        address = Path(self.path).as_uri() + "?mode=ro" if self.read_only else self.path
+        with closing(sqlite3.connect(address, uri=self.read_only)) as db:
             db.row_factory = sqlite3.Row
             db.execute("PRAGMA foreign_keys=ON")
             with db:
@@ -459,11 +467,11 @@ class Store:
 
     def recall(self, namespace, agent_id, query, limit, score_fn=score, max_chars=None,
                *, kinds=(), tags=()):
-        with self.db(write=True) as db:
+        with self.db(write=not self.read_only) as db:
             now = self.clock()
             rows = self._effective(db, namespace, agent_id, now, kinds=kinds)
             ranked = self._rank(rows, query, now, score_fn, {normalize_label(tag) for tag in tags})
-            return self._select(db, ranked, limit, max_chars)[0]
+            return self._select(db, ranked, limit, max_chars, track_usage=not self.read_only)[0]
 
     def context(self, namespace, agent_id, keys, query="", limit=10, max_chars=1200, at=None,
                 *, track_usage=True):
@@ -475,6 +483,7 @@ class Store:
         keys = list(dict.fromkeys(keys))
         if not keys and not query.strip():
             raise ValueError("provide keys or a query")
+        track_usage = track_usage and not self.read_only
         with self.db(write=track_usage) as db:
             now = self.clock()
             target = future_timestamp(at, now, "at") if at is not None else now

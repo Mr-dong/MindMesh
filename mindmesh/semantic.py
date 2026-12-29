@@ -155,8 +155,9 @@ def search(store, namespace, agent_id, query, limit, *, max_chars=None, kinds=()
         return _fallback(store, namespace, agent_id, query, limit, max_chars, kinds, tags, "disabled")
     try:
         query_vector = checked_vectors(store.embedder.embed([query]), 1)[0]
-        sync_index(store, namespace, agent_id, limit=BATCH_SIZE, kinds=kinds, tags=tags)
-        with store.db(write=True) as db:
+        if not store.read_only:
+            sync_index(store, namespace, agent_id, limit=BATCH_SIZE, kinds=kinds, tags=tags)
+        with store.db(write=not store.read_only) as db:
             now = store.clock()
             rows, cached = _rows_and_cache(store, db, namespace, agent_id, now, kinds, tags)
             ranked, indexed = [], 0
@@ -177,7 +178,7 @@ def search(store, namespace, agent_id, query, limit, *, max_chars=None, kinds=()
                     item["score"] = round(0.45 * lexical + 0.55 * semantic, 6)
                     ranked.append(item)
             ranked.sort(key=lambda item: (-item["score"], -item["updated_at"], item["id"]))
-            selected, _ = store._select(db, ranked, limit, max_chars)
+            selected, _ = store._select(db, ranked, limit, max_chars, track_usage=not store.read_only)
         return {"memories": selected, "retrieval": {
             "mode": "hybrid" if indexed == len(rows) else "hybrid_partial",
             "indexed": indexed, "effective": len(rows),

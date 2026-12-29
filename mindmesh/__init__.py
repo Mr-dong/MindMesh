@@ -22,13 +22,14 @@ class MindMesh:
 
     @classmethod
     def local(cls, path, *, namespace="default", agent_id="agent", clock=None,
-              embedding_model=None, embedding_url=DEFAULT_EMBEDDING_URL, embedder=None):
+              embedding_model=None, embedding_url=DEFAULT_EMBEDDING_URL, embedder=None,
+              read_only=False):
         """Use a SQLite file in this process. A demo can supply a simulated clock."""
         client = cls(namespace=namespace, agent_id=agent_id)
         if embedder is not None and embedding_model is not None:
             raise ValueError("provide either embedder or embedding_model")
         provider = embedder if embedder is not None else make_embedder(embedding_model, embedding_url)
-        options = {"embedder": provider}
+        options = {"embedder": provider, "read_only": read_only}
         if clock is not None:
             options["clock"] = clock
         client._store = Store(path, **options)
