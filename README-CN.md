@@ -1,5 +1,9 @@
 # MindMesh · 个人 AI 助理的长期记忆
 
+> **📬 作者联系方式 · 欢迎合作与招聘邀约**
+>
+> 欢迎项目合作、招聘邀约、技术交流及其他合作。请邮件联系 [864878750@qq.com](mailto:864878750@qq.com)。
+
 [![OpenSSF Baseline](https://www.bestpractices.dev/projects/18512/baseline)](https://www.bestpractices.dev/en/projects/18512/baseline-1) [![MindMesh on Glama](https://glama.ai/mcp/servers/Mr-dong/MindMesh/badges/score.svg)](https://glama.ai/mcp/servers/Mr-dong/MindMesh) [![Scorecard scan](https://github.com/Mr-dong/MindMesh/actions/workflows/scorecard.yml/badge.svg)](https://github.com/Mr-dong/MindMesh/actions/workflows/scorecard.yml) [![M8ven Verified](https://m8ven.ai/badge/mcp/mr-dong/mindmesh?variant=verified)](https://m8ven.ai/mcp/mr-dong/mindmesh?s=readme)
 
 [English](README.md) · [简体中文](README-CN.md) · [接入个人助理](docs/INTEGRATIONS.md) · [接口与存储](docs/DESIGN.md)
