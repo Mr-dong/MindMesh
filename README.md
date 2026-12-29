@@ -1,5 +1,7 @@
 # MindMesh · Personal AI Agent Memory
 
+> **📬 Contact the author** · Open to partnerships, recruiting opportunities, technical discussions and other collaborations. Email [864878750@qq.com](mailto:864878750@qq.com).
+
 [![OpenSSF Baseline](https://www.bestpractices.dev/projects/18512/baseline)](https://www.bestpractices.dev/en/projects/18512/baseline-1) [![MindMesh on Glama](https://glama.ai/mcp/servers/Mr-dong/MindMesh/badges/score.svg)](https://glama.ai/mcp/servers/Mr-dong/MindMesh) [![Scorecard scan](https://github.com/Mr-dong/MindMesh/actions/workflows/scorecard.yml/badge.svg)](https://github.com/Mr-dong/MindMesh/actions/workflows/scorecard.yml) [![M8ven Verified](https://m8ven.ai/badge/mcp/mr-dong/mindmesh?variant=verified)](https://m8ven.ai/mcp/mr-dong/mindmesh?s=readme)
 
 <!-- mcp-name: io.github.Mr-dong/mindmesh -->
