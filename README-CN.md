@@ -4,6 +4,16 @@
 >
 > 欢迎项目合作、招聘邀约、技术交流及其他合作。请邮件联系 [864878750@qq.com](mailto:864878750@qq.com)。
 
+## ⚡ 一句话连接你自己的 Agent
+
+复制下面这句话，发送给你正在使用的 Agent。
+
+```text
+请按 https://github.com/Mr-dong/MindMesh/blob/main/docs/CONNECT-AGENT.md 将 MindMesh 安装并连接到你当前使用的 Agent，保留已有配置并验证 MCP 工具可用。
+```
+
+需要宿主支持本地 stdio MCP，且 Agent 能访问本机命令和配置。可能需要授权或重启。查看 [OpenClaw、Hermes、Claude Code、Codex、Cursor 接入指南](docs/CONNECT-AGENT.md)。
+
 [![OpenSSF Baseline](https://www.bestpractices.dev/projects/18512/baseline)](https://www.bestpractices.dev/en/projects/18512/baseline-1) [![MindMesh on Glama](https://glama.ai/mcp/servers/Mr-dong/MindMesh/badges/score.svg)](https://glama.ai/mcp/servers/Mr-dong/MindMesh) [![Scorecard scan](https://github.com/Mr-dong/MindMesh/actions/workflows/scorecard.yml/badge.svg)](https://github.com/Mr-dong/MindMesh/actions/workflows/scorecard.yml) [![M8ven Verified](https://m8ven.ai/badge/mcp/mr-dong/mindmesh?variant=verified)](https://m8ven.ai/mcp/mr-dong/mindmesh?s=readme)
 
 [English](README.md) · [简体中文](README-CN.md) · [接入个人助理](docs/INTEGRATIONS.md) · [接口与存储](docs/DESIGN.md)
