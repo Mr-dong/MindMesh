@@ -9,20 +9,30 @@
 复制下面这句话，发送给你正在使用的 Agent。
 
 ```text
-请按 https://github.com/Mr-dong/MindMesh/blob/main/docs/CONNECT-AGENT.md 将 MindMesh 安装并连接到你当前使用的 Agent，保留已有配置并验证 MCP 工具可用。
+请按 https://github.com/Mr-dong/MindMesh/blob/main/docs/CONNECT-METHODS.md 选择当前 Agent 支持的 CLI、Skill 或 MCP 方式连接 MindMesh，保留已有配置并验证可用。
 ```
 
-需要宿主支持本地 stdio MCP，且 Agent 能访问本机命令和配置。可能需要授权或重启。查看 [OpenClaw、Hermes、Claude Code、Codex、Cursor 接入指南](docs/CONNECT-AGENT.md)。
+Agent 需要能访问指南及所选方式需要的工具。可能需要授权或重启。查看 [CLI、Skill、MCP、函数调用、Python 和 HTTP 接入指南](docs/CONNECT-METHODS.md)。
 
 [![OpenSSF Baseline](https://www.bestpractices.dev/projects/18512/baseline)](https://www.bestpractices.dev/en/projects/18512/baseline-1) [![MindMesh on Glama](https://glama.ai/mcp/servers/Mr-dong/MindMesh/badges/score.svg)](https://glama.ai/mcp/servers/Mr-dong/MindMesh) [![Scorecard scan](https://github.com/Mr-dong/MindMesh/actions/workflows/scorecard.yml/badge.svg)](https://github.com/Mr-dong/MindMesh/actions/workflows/scorecard.yml) [![M8ven Verified](https://m8ven.ai/badge/mcp/mr-dong/mindmesh?variant=verified)](https://m8ven.ai/mcp/mr-dong/mindmesh?s=readme)
 
-[English](README.md) · [简体中文](README-CN.md) · [接入个人助理](docs/INTEGRATIONS.md) · [接口与存储](docs/DESIGN.md)
+[English](README.md) · [简体中文](README-CN.md) · [多种接入方式](docs/CONNECT-METHODS.md) · [接口与存储](docs/DESIGN.md)
 
 **“我平时 10 点以后开会，只有今天要等到下午 2 点。”** 如果现在让助理约明天的会，它该推荐几点？
 
-MindMesh 是面向个人 AI Agent 的自托管长期记忆层。大模型助理可以保存长期偏好、临时例外和任务进度，数据保存在本地 SQLite。支持 Python、HTTP 和 Model Context Protocol（MCP），可作为 OpenClaw、Hermes Agent 等宿主的外部记忆工具。
+MindMesh 是面向个人 AI Agent 的自托管长期记忆层。大模型助理可以保存长期偏好、临时例外和任务进度，数据保存在本地 SQLite。支持 CLI、Agent Skill、Python SDK、HTTP、函数调用和 Model Context Protocol（MCP）。
 
 做上下文工程（Context Engineering）时，可以按键读取已确认的条件，按正文或标签查找相关经验，再按预算把需要的记忆交给模型。助理也可以提出记忆建议，交给用户确认。
+
+## 选择接入方式
+
+| 接口 | 适用场景 | 入口 |
+| --- | --- | --- |
+| CLI | 终端 Agent 和自动化脚本 | `mindmesh search "meeting"` |
+| Agent Skill | Codex、Claude Code、Cursor、Gemini CLI、OpenClaw、Hermes | `mindmesh skill install --agent codex` |
+| MCP | 支持原生工具发现的宿主 | [MCP 配置](docs/CONNECT-AGENT.md) |
+| 函数调用 | 自建 Agent 和模型 API | `mindmesh tools list --format openai-chat` |
+| Python 与 HTTP | 应用内嵌和本地服务 | [完整接入指南](docs/CONNECT-METHODS.md) |
 
 ## 快速开始
 

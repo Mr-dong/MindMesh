@@ -11,6 +11,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from .api import request
+from .cli import CLI_COMMANDS, add_cli_commands, run_cli
 from .diagnostics import doctor
 from .semantic import DEFAULT_EMBEDDING_URL, EmbeddingError, add_embedding_arguments, make_embedder, sync_index
 from .store import Store, VersionConflict
@@ -82,7 +83,11 @@ def main():
         command.add_argument("--namespace", required=True)
         command.add_argument("--agent-id", default="personal")
         add_embedding_arguments(command, required=command is index)
+    add_cli_commands(sub)
     args = parser.parse_args()
+    if args.command in CLI_COMMANDS:
+        run_cli(args)
+        return
     if args.command in ("serve", "mcp", "config", "index", "doctor"):
         try:
             embedder = make_embedder(args.embedding_model, args.embedding_url)

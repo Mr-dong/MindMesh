@@ -5,14 +5,16 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "mindmesh-agent-memory"
 version = "0.8.1"
-description = "Local SQLite memory for personal AI agents with optional hybrid semantic search, task handoffs and MCP tools"
+description = "Local SQLite memory for personal AI agents with CLI, Agent Skills, MCP and task handoffs"
 readme = "README.md"
 requires-python = ">=3.10"
 license = {file = "LICENSE"}
-keywords = ["personal-agent", "agent-memory", "agentic-memory", "llm", "long-term-memory", "context-engineering", "context-management", "mcp", "mcp-server", "sqlite", "self-hosted", "task-resumption", "action-receipts", "memory-governance", "semantic-search", "hybrid-retrieval", "ollama", "rag"]
+keywords = ["personal-agent", "agent-memory", "agentic-memory", "agent-skills", "skills", "cli", "llm", "long-term-memory", "context-engineering", "context-management", "mcp", "mcp-server", "sqlite", "self-hosted", "task-resumption", "action-receipts", "memory-governance", "semantic-search", "hybrid-retrieval", "ollama", "rag"]
 
 [project.optional-dependencies]
-mcp = ["mcp>=2.0,<3"]
+mcp = ["mcp>=2.3,<3"]
+openai-agents = ["openai-agents>=0.30,<1"]
+langchain = ["langchain-core>=1.0,<2"]
 
 [project.scripts]
 mindmesh = "mindmesh.server:main"
@@ -24,3 +26,6 @@ Issues = "https://github.com/Mr-dong/MindMesh/issues"
 
 [tool.setuptools]
 packages = ["mindmesh"]
+
+[tool.setuptools.package-data]
+mindmesh = ["skills/mindmesh-memory/SKILL.md"]

@@ -7,22 +7,32 @@
 Paste this into the agent you want to connect.
 
 ```text
-Connect MindMesh to your current agent following https://github.com/Mr-dong/MindMesh/blob/main/docs/CONNECT-AGENT.md, preserve existing settings, and verify the MCP tools.
+Connect MindMesh to your current agent using the best supported CLI, Skill or MCP method in https://github.com/Mr-dong/MindMesh/blob/main/docs/CONNECT-METHODS.md, preserve existing settings, and verify the connection.
 ```
 
-Your agent needs local command and MCP configuration access, plus a host with stdio MCP support. Approval or a restart may be required. See the [connection guide](docs/CONNECT-AGENT.md) for OpenClaw, Hermes, Claude Code, Codex and Cursor.
+Your agent needs access to the guide and the tools required by its chosen method. Approval or a restart may be required. See the [connection methods](docs/CONNECT-METHODS.md) for CLI, Agent Skills, MCP, function calling, Python and HTTP.
 
 [![OpenSSF Baseline](https://www.bestpractices.dev/projects/18512/baseline)](https://www.bestpractices.dev/en/projects/18512/baseline-1) [![MindMesh on Glama](https://glama.ai/mcp/servers/Mr-dong/MindMesh/badges/score.svg)](https://glama.ai/mcp/servers/Mr-dong/MindMesh) [![Scorecard scan](https://github.com/Mr-dong/MindMesh/actions/workflows/scorecard.yml/badge.svg)](https://github.com/Mr-dong/MindMesh/actions/workflows/scorecard.yml) [![M8ven Verified](https://m8ven.ai/badge/mcp/mr-dong/mindmesh?variant=verified)](https://m8ven.ai/mcp/mr-dong/mindmesh?s=readme)
 
 <!-- mcp-name: io.github.Mr-dong/mindmesh -->
 
-[English](README.md) · [简体中文](README-CN.md) · [Connect an agent](docs/INTEGRATIONS.md) · [API and storage](docs/DESIGN.md)
+[English](README.md) · [简体中文](README-CN.md) · [Connection methods](docs/CONNECT-METHODS.md) · [API and storage](docs/DESIGN.md)
 
 **“I can meet from 10 am most days. Today, make it 2 pm.”** What time should your assistant suggest for tomorrow?
 
-MindMesh is a self-hosted long-term memory layer for personal AI agents. It gives LLM assistants persistent preferences, expiring exceptions and task checkpoints. Use it from Python, over HTTP or as a Model Context Protocol (MCP) server for hosts such as OpenClaw and Hermes Agent. Data stays in a local SQLite database.
+MindMesh is a self-hosted long-term memory layer for personal AI agents. It gives LLM assistants persistent preferences, expiring exceptions and task checkpoints. Use its CLI, Agent Skill, Python SDK, HTTP API, function tools or Model Context Protocol (MCP) server. Data stays in a local SQLite database.
 
 For context engineering, read confirmed constraints by key, find relevant past work by text or label, and pass only the memory that fits your context budget. The assistant can propose new memories for user review.
+
+## Choose an integration
+
+| Interface | Best fit | Start |
+| --- | --- | --- |
+| CLI | Shell agents and automation | `mindmesh search "meeting"` |
+| Agent Skill | Codex, Claude Code, Cursor, Gemini CLI, OpenClaw, Hermes | `mindmesh skill install --agent codex` |
+| MCP | Native tool discovery in MCP hosts | [MCP setup](docs/CONNECT-AGENT.md) |
+| Function calling | Custom agents and model APIs | `mindmesh tools list --format openai-chat` |
+| Python and HTTP | Embedded applications and local services | [Integration methods](docs/CONNECT-METHODS.md) |
 
 ## Quick start
 
