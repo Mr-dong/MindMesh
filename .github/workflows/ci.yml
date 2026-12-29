@@ -38,6 +38,15 @@ jobs:
         run: python -m pip install '.[mcp]'
       - if: matrix.python-version == '3.12'
         run: python -m examples.mcp_handoff
+      - name: Test the minimum supported MCP SDK
+        if: matrix.python-version == '3.12'
+        run: |
+          python -m venv "$RUNNER_TEMP/mcp-minimum"
+          minimum="$RUNNER_TEMP/mcp-minimum/bin/python"
+          # Keep this pin aligned with the lower bound in pyproject.toml and server.json.
+          "$minimum" -m pip install '.[mcp]' 'mcp==2.1.0'
+          "$minimum" -W error -m unittest discover -s tests -v
+          "$minimum" -m examples.mcp_handoff
   docker:
     runs-on: ubuntu-latest
     steps:

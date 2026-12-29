@@ -23,9 +23,13 @@ python -m pip install '.[mcp]'
 python -m examples.mcp_handoff
 ```
 
+MindMesh supports MCP Python SDK 2.1 or newer within the 2.x series. The two-process handoff example uses the SDK 2.1 stdio client interface; CI checks the minimum separately from the regular quality checks. The MCP bundle keeps its own pinned SDK version.
+
 The example uses the [official MCP Python SDK](https://py.sdk.modelcontextprotocol.io/run/) over stdio. A first process saves a podcast task. A second process searches for the task, reads the checkpoint, records feedback, updates the next step and retires the task. Its temporary database is removed on exit.
 
 The `examples.memory_transfer` and `examples.memory_health` demos use synthetic data and temporary databases. Read the [transfer guide](MEMORY-TRANSFER.md) before sharing a packet and the [health guide](MEMORY-HEALTH.md) before acting on review candidates. Health results are heuristic metadata. Approval and changes remain explicit host actions.
+
+MCP Python SDK 支持范围为 `>=2.1,<3`；CI 独立测试最低版本，MCP 安装包保留自己的精确版本锁定。
 
 在运行个人助理的那台机器上安装，使用同一个虚拟环境生成配置。示例会启动两个独立的 MCP 服务进程，展示任务交接，退出后清理示例数据库。正式使用时请指定自己的持久化路径。
 

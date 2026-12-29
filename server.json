@@ -18,7 +18,7 @@
         {
           "type": "named",
           "name": "--with",
-          "value": "mcp>=2.0,<3"
+          "value": "mcp>=2.1,<3"
         }
       ],
       "transport": {
