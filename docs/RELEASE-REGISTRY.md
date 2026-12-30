@@ -16,7 +16,14 @@ python scripts/build_mcpb.py
 python scripts/test_mcpb.py
 ```
 
-The source tree's `server.json` is the template for the separate PyPI workflow. The bundle builder uses its name, repository, description and version, then replaces the install entry with the GitHub release URL and the hash of the finished bundle. Update all version fields together. Allocate a distinct registry version to each publication method.
+The source tree's `server.json` is the template for the separate PyPI workflow. The bundle builder uses its name, repository, description and version, then replaces the install entry with the GitHub release URL and the hash of the finished bundle. Update all version fields together. The [registry versioning rules](https://modelcontextprotocol.io/registry/versioning) make a server name/version immutable after publication. These two workflows each submit a separate document, so do not run both for the same server version. To inspect their planned publication identities **before** tagging or dispatching a release, build locally and compare the two metadata files:
+
+```bash
+python scripts/build_mcpb.py
+python scripts/check_registry_plan.py server.json dist/mcpb/server.json
+```
+
+The second command rejects the current pair because both describe the same server name and version, even though the package types differ. It does not upload anything or check registry availability. For a bundle-only or PyPI-only release, check just the intended document. To distribute both packages under a single registry version, plan one final document containing both entries and submit it only once after both artifacts are available; the existing workflows do not implement that combined release. Otherwise use a distinct unpublished version for each publication. Always verify the actual registry record before releasing; this offline check cannot detect a version already published remotely.
 
 ## Optional PyPI route
 
