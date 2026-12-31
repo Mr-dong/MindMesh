@@ -103,7 +103,19 @@ Use `--scope project --project-root /path/to/project` for a project installation
 
 ### MCP and function calling
 
-For a native MCP host, follow the [host setup guide](CONNECT-AGENT.md). Use the same database and profile as the CLI. Generate a generic stdio entry with:
+For a native MCP host, follow the [host setup guide](CONNECT-AGENT.md). Use the same database and profile as the CLI.
+
+The Registry/MCPB entry point (`mindmesh-agent-memory`) defaults to `~/.mindmesh/memory.sqlite3`, whereas CLI memory commands default to `~/.mindmesh/personal.sqlite3`. Both default to the `personal/personal` namespace and agent ID. The CLI's `MINDMESH_DB`, `MINDMESH_NAMESPACE` and `MINDMESH_AGENT_ID` environment variables do not configure the Registry/MCPB launcher. Set its `--db`, `--namespace` and `--agent-id` arguments explicitly when using a custom profile.
+
+If an existing Registry/MCPB profile is already in use, point the CLI to that file and profile instead of initializing a second database. For the default Registry/MCPB profile, a read-only check is:
+
+```bash
+mindmesh context --db "$HOME/.mindmesh/memory.sqlite3" --namespace personal --agent-id personal --key meeting.earliest
+```
+
+A missing database is an operation error (exit 2); a successful context call with `missing_keys` means no matching key is visible under the selected profile. Check the path and both profile identifiers before tuning retrieval or adding new memories. Do not merge databases or share profiles merely to make a search succeed.
+
+Generate a generic stdio entry with:
 
 ```bash
 mindmesh config generic --db "$DB" --namespace personal --agent-id personal
@@ -202,6 +214,8 @@ Skill 安装命令支持 Codex、Claude Code、Cursor、Gemini CLI、OpenClaw �
 
 ### MCP、函数调用和服务
 
-MCP 配置见[宿主接入指南](CONNECT-AGENT.md)。自建 Agent 可用 `tools list` 导出模型函数定义，或用 Python 的 `definitions` 和 `invoke_tool` 接入。默认仅列只读工具。写入须由宿主独立取得授权后开启。审核和清除使用 CLI 或 MCP 的显式确认流程。Python SDK 使用 `MindMesh.local`。HTTP 服务默认监听本机回环地址，服务本身没有鉴权，请勿直接暴露到公网。
+MCP 配置见[宿主接入指南](CONNECT-AGENT.md)。Registry/MCPB 入口 (`mindmesh-agent-memory`) 默认使用 `~/.mindmesh/memory.sqlite3`，CLI 记忆命令默认使用 `~/.mindmesh/personal.sqlite3`；二者默认命名空间和 Agent ID 都是 `personal`。CLI 的三个 `MINDMESH_*` 环境变量不会配置 Registry/MCPB 入口，后者通过 `--db`、`--namespace`、`--agent-id` 参数选择档案。已有库应显式选择而不是重新初始化；可用上方 `context` 命令只读检查。数据库不存在时退出码为 2；成功返回 `missing_keys` 则表示当前档案未找到对应键。先核对数据库路径和两个档案标识，不要为检索成功而合并或共享原本隔离的档案。
+
+自建 Agent 可用 `tools list` 导出模型函数定义，或用 Python 的 `definitions` 和 `invoke_tool` 接入。默认仅列只读工具。写入须由宿主独立取得授权后开启。审核和清除使用 CLI 或 MCP 的显式确认流程。Python SDK 使用 `MindMesh.local`。HTTP 服务默认监听本机回环地址，服务本身没有鉴权，请勿直接暴露到公网。
 
 OpenAI Agents SDK 和 LangChain 可安装对应扩展，使用上方的 `openai_agents_tools` 或 `langchain_tools`。默认仅提供读取工具。需要写入时，由宿主提供 `authorize_write` 回调，取得真实授权后才返回 `True`。OpenAI Agents 的写入工具还会请求 SDK 原生审批。JavaScript 和 TypeScript 可参考 [Node CLI 示例](../examples/node_cli.mjs)或调用本地 HTTP。
