@@ -33,6 +33,8 @@ The second command rejects the current pair because both describe the same serve
 4. Verify the version in `pyproject.toml` and `server.json`, then push a matching tag for a new, unpublished version. The workflow builds and tests the package, publishes with PyPI Trusted Publishing, then uses GitHub OIDC for the MCP Registry.
 5. Check the workflow and the [registry](https://registry.modelcontextprotocol.io/) for the listing. Review the actual results before adding a registry badge.
 
+The CI wheel smoke check installs the locally built wheel with the MCP extra into a separate virtual environment, runs both installed console scripts outside the checkout, and compares the bundled Agent Skill with the source. It writes a synthetic key over MCP stdio and verifies CLI recall and profile isolation. This tests the local wheel, not the published PyPI artifact or an MCPB host installation.
+
 For local use, the published `mindmesh-agent-memory` command runs MCP stdio with the `mcp` extra installed. It defaults to `~/.mindmesh/memory.sqlite3` and the personal profile. Override with `--db`, `--namespace` and `--agent-id`. The registry entry asks uvx to install the MCP dependency.
 
 ## Other directories and security badges

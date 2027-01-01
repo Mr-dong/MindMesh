@@ -35,13 +35,16 @@ jobs:
       - run: python -m examples.provenance_intake
       - run: python -m examples.context_refresh
       - run: python -m examples.function_tools
-      - name: Verify the installed wheel includes the Agent Skill
+      - name: Verify the installed wheel's CLI, MCP and Agent Skill
         if: matrix.python-version == '3.12'
         run: |
           python -m pip wheel --no-deps --wheel-dir "$RUNNER_TEMP/mindmesh-wheel" .
-          python -m pip install --no-deps --target "$RUNNER_TEMP/mindmesh-wheel-test" "$RUNNER_TEMP"/mindmesh-wheel/*.whl
-          (cd "$RUNNER_TEMP" && PYTHONPATH="$RUNNER_TEMP/mindmesh-wheel-test" python -m mindmesh skill show > installed-skill.md)
-          cmp skills/mindmesh-memory/SKILL.md "$RUNNER_TEMP/installed-skill.md"
+          python -m venv "$RUNNER_TEMP/mindmesh-wheel-test"
+          wheels=("$RUNNER_TEMP"/mindmesh-wheel/*.whl)
+          test "${#wheels[@]}" -eq 1
+          wheel_python="$RUNNER_TEMP/mindmesh-wheel-test/bin/python"
+          "$wheel_python" -m pip install -c scripts/requirements-quality.txt "${wheels[0]}[mcp]"
+          (cd "$RUNNER_TEMP" && "$wheel_python" -I "$GITHUB_WORKSPACE/scripts/smoke_installed_wheel.py" --skill-reference "$GITHUB_WORKSPACE/skills/mindmesh-memory/SKILL.md")
       - if: matrix.python-version == '3.12'
         run: python -m pip install '.[mcp]'
       - if: matrix.python-version == '3.12'
