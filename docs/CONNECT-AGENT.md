@@ -19,7 +19,7 @@ The agent needs access to this guide, permission to run local commands and edit 
 1. Identify the actual host and runtime environment. If you cannot determine them, ask the user. Check whether MindMesh is already installed or configured. Reuse a working installation and its selected profile when appropriate. Ask before changing an existing entry or using an existing private database.
 2. Explain the install and configuration changes to the user and obtain any required host permissions. Use a private profile for the user. Never include secrets or chat transcripts in setup commands or memory. Do not overwrite existing host settings, other MCP servers, or databases.
 3. For a fresh installation, use the steps below in the same environment where the host runs. Python 3.10+, Git and network access are required. Review the source before installing and pin a reviewed commit if your environment requires it. Pick a new checkout directory. If the example path already exists, inspect it and choose a different path or reuse it only with the user's approval.
-4. Register the server using the matching host instructions. Verify it is visible to the host and call its read-only memory_search tool with a harmless query. Do not write a test memory. Report the result and any restart or approval still needed.
+4. Register the server using the matching host instructions. Verify that the running server responds to MCP tool discovery (`tools/list`), for example through the host's live MCP inspection, and exposes `memory_refresh` and `memory_search`. A saved configuration alone does not prove the connection works. Do not call retrieval tools or write a test memory in the user's profile just to verify setup. Report the result and any restart or approval still needed.
 
 ### Install and check
 
@@ -118,6 +118,12 @@ Merge only the mindmesh entry into the host's existing mcpServers object. For Cu
 
 On Windows, use the host's supported PowerShell syntax with $Python and $DB, or use the generated configuration as appropriate. For an unknown host, consult its official MCP documentation and pass the command and each argument separately.
 
+### Verify without changing usage statistics
+
+Tool discovery verifies the protocol connection, not whether a specific memory exists. The normal MCP server can write; starting it may initialize the selected database, so keep the installation permissions above. A matching `memory_search` or `memory_context` increments the selected memories' persisted use counters, even though it does not edit their text.
+
+For an optional end-to-end data check, use a separate disposable database and profile with a known synthetic key, not the user's real memory. Call `memory_refresh` with `{"keys": ["demo.connection"]}` after seeding that key there. Verify the expected synthetic value in `context.memories`; `missing_keys` means that key was not found in the selected profile, not that transport failed. Refresh does not increment use counters. Without a synthetic fixture, report only tool discovery as verified.
+
 ### What connection does
 
 The host starts a local MCP process against the selected SQLite file. It does not automatically import past chats, replace built-in memory, or grant permission to send messages, book appointments or pay. The host must call the tools. For suggested instructions for using memory and task checkpoints, see [Integration details](INTEGRATIONS.md).
@@ -137,7 +143,7 @@ Agent 需要能访问本指南，并具有执行本机命令和修改宿主 MCP 
 1. 确认实际宿主和运行环境。无法识别时询问用户。先检查现有安装和配置，适合时复用已有安装和用户选定的档案。修改已有条目或使用已有私密数据库前先询问。
 2. 说明要安装的软件和配置变更，并按宿主要求取得授权。使用用户自己的私密档案。命令和记忆中不要写入密码或完整聊天记录。保留其他 MCP 服务、配置和数据库。
 3. 全新安装可参考上面的命令。在宿主实际运行的环境中操作，使用 Python 3.10 及以上版本、Git 和网络。先检查源码，按环境要求固定已审查的提交。选择不存在的检出目录。示例目录已存在时先检查，复用需要用户同意。
-4. 按对应宿主的命令注册。确认宿主能看到工具，并用无敏感信息的查询调用只读 memory_search。不要写入测试记忆。向用户报告验证结果和仍需进行的授权或重启。
+4. 按对应宿主的命令注册。通过宿主的实时 MCP 检查确认运行中的服务能响应工具发现（`tools/list`），并暴露 `memory_refresh` 和 `memory_search`；仅保存配置不能证明连接成功。不要为验证接入而查询用户的真实记忆或写入测试记忆。向用户报告验证结果和仍需进行的授权或重启。
 
 ### 安装与验证
 
@@ -146,6 +152,12 @@ Agent 需要能访问本指南，并具有执行本机命令和修改宿主 MCP 
 ### 按宿主接入
 
 OpenClaw、Hermes Agent、Claude Code、Codex CLI 的注册命令及 Cursor 的配置生成方法见上方。先检查是否已有 mindmesh 条目，修改前询问用户。Windows 使用 PowerShell 变量 $Python 和 $DB，并按宿主支持的语法传参。其他宿主可参考官方 MCP 文档，运行 config generic 后将 mindmesh 条目合并到已有配置。必要时重载或开启新会话。
+
+### 不改变使用统计的验证
+
+工具发现只能确认协议连接，并不能证明某条记忆存在。普通 MCP 服务具备写入能力，启动时可能初始化选定的数据库，仍需遵守上面的安装授权。匹配成功的 `memory_search` 或 `memory_context` 会增加返回记忆的持久化使用次数，即使没有修改记忆正文。
+
+如需额外验证数据路径，可单独使用可丢弃的数据库及档案，预先存入已知的虚构键，再调用 `memory_refresh`（`{"keys": ["demo.connection"]}`），确认 `context.memories` 包含预期虚构值。`missing_keys` 表示所选档案没有该键，并不代表传输失败。此刷新不增加使用次数。不使用真实记忆；若没有合成测试数据，仅报告工具发现已验证。
 
 ### 连接后的边界
 

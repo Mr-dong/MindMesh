@@ -133,6 +133,7 @@ def run(path, namespace, agent_id, *, embedding_model=None, embedding_url=DEFAUL
     def memory_refresh(keys: list[str], token: str | None = None, max_chars: int = 1200,
                        limit: int = 10) -> dict[str, Any]:
         """Check whether cached current-time memory for these exact keys changed.
+        This check does not increment memory use counters.
         Omit token on first read. Save the returned token and pass it on later turns.
         Replace the cached block when changed is true, including when keys disappear.
         """
@@ -145,6 +146,7 @@ def run(path, namespace, agent_id, *, embedding_model=None, embedding_url=DEFAUL
     def memory_context(keys: list[str] | None = None, query: str = "",
                        max_chars: int = 1200, limit: int = 10, at: str | None = None) -> dict[str, Any]:
         """Read exact keys in priority order and optional matching notes within a text budget.
+        Selected memories' use counters are incremented by this read.
         For future plans, pass at as an ISO 8601 timestamp with offset. Omit it for now.
         Resolve missing or omitted requirements before acting. Expiry timestamps use UTC.
         """
@@ -158,6 +160,7 @@ def run(path, namespace, agent_id, *, embedding_model=None, embedding_url=DEFAUL
     def memory_search(query: str, kinds: list[str] | None = None, tags: list[str] | None = None,
                       limit: int = 5, max_chars: int = 1200) -> dict[str, Any]:
         """Find active memories by text, keys and tags when exact keys are unknown.
+        Selected memories' use counters are incremented by this search.
         Use kinds for allowed memory types and tags for labels all results must have.
         Inspect retrieval.mode for optional local semantic search or lexical fallback.
         For time-sensitive plans, read the matching key again at the proposed time.
